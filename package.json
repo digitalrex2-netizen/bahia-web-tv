@@ -1,0 +1,27 @@
+{
+  "name": "bahia-web-tv",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types tests/*.test.ts"
+  },
+  "dependencies": {
+    "better-auth": "1.4.21",
+    "next": "16.5.3",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "@types/pg": "8.15.6",
+    "@types/qrcode": "1.5.5",
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}

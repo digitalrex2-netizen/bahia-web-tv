@@ -1,0 +1,4 @@
+-- Esquema da Fase 1, já aplicado no Neon (projeto bahia-web-tv) em 18/12/2026.
+-- Tabelas: perfis, territorios, editorias, materias, revisoes, midias, videos,
+-- envios_publico, auditoria, visitas. Regras: matéria só é publicada com
+-- aprovação, data e ao menos uma fonte; RLS ligado em todas as tabelas.
