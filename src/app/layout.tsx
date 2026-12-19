@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 
-export const metadata = { title: "Bahia Web TV", robots: { index: false } };
-
-const LOGO =
-  "https://raw.githubusercontent.com/digitalrex2-netizen/bahia-web-tv/main/Logo%20Bahia%20Web%20TV%20com%20Arcos%20de%20Sinal.png";
+export const metadata = { title: "Bahia Web TV", robots: { index: false }, icons: { icon: "/icone.png" } };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -11,7 +8,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body style={{ fontFamily: "system-ui, sans-serif", margin: 0, color: "#0B2A6F", background: "#fff" }}>
         <header style={{ borderBottom: "4px solid #d5121b", textAlign: "center", padding: 8 }}>
           <a href="/">
-            <img src={LOGO} alt="Bahia Web TV" width={110} height={110} style={{ height: "auto" }} />
+            <img src="/logo.webp" alt="Bahia Web TV" width={110} height={110} style={{ height: "auto" }} fetchPriority="high" />
           </a>
           <nav style={{ display: "flex", gap: 16, justifyContent: "center" }}>
             <a href="/">Início</a>
