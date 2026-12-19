@@ -2,11 +2,26 @@ import type { ReactNode } from "react";
 
 export const metadata = { title: "Bahia Web TV", robots: { index: false } };
 
+const LOGO =
+  "https://raw.githubusercontent.com/digitalrex2-netizen/bahia-web-tv/main/Logo%20Bahia%20Web%20TV%20com%20Arcos%20de%20Sinal.png";
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body style={{ fontFamily: "system-ui, sans-serif", margin: 0, color: "#0B2A6F" }}>
-        <main style={{ maxWidth: 720, margin: "40px auto", padding: 16 }}>{children}</main>
+      <body style={{ fontFamily: "system-ui, sans-serif", margin: 0, color: "#0B2A6F", background: "#fff" }}>
+        <header style={{ borderBottom: "4px solid #d5121b", textAlign: "center", padding: 8 }}>
+          <a href="/">
+            <img src={LOGO} alt="Bahia Web TV" width={110} height={110} style={{ height: "auto" }} />
+          </a>
+          <nav style={{ display: "flex", gap: 16, justifyContent: "center" }}>
+            <a href="/">Início</a>
+            <a href="/noticias">Notícias</a>
+          </nav>
+        </header>
+        <main style={{ maxWidth: 720, margin: "24px auto", padding: "0 16px" }}>{children}</main>
+        <footer style={{ textAlign: "right", fontSize: 10, padding: 16 }}>
+          <a href="/login" style={{ color: "inherit" }}>Redação</a> · Criação: óiaapp.com.br, Jacobina-BA-2026
+        </footer>
       </body>
     </html>
   );
