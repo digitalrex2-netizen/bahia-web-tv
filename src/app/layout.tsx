@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Visitas } from "./visitas";
 
 export const metadata = { title: "Bahia Web TV", robots: { index: false }, icons: { icon: "/icone.png" } };
 
@@ -10,6 +11,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <a href="/">
             <img src="/logo.webp" alt="Bahia Web TV" width={110} height={110} style={{ height: "auto" }} fetchPriority="high" />
           </a>
+          <Visitas />
           <nav style={{ display: "flex", gap: 16, justifyContent: "center" }}>
             <a href="/">Início</a>
             <a href="/noticias">Notícias</a>

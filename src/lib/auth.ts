@@ -14,6 +14,7 @@ async function emailAutorizado(email: string): Promise<boolean> {
 
 export const auth = betterAuth({
   appName: "Bahia Web TV",
+  trustedOrigins: ["https://bahiawebtv.com.br", "https://teste.bahiawebtv.com.br"],
   database: pool(),
   emailAndPassword: { enabled: true, minPasswordLength: 12 },
   plugins: [twoFactor({ issuer: "Bahia Web TV" }), nextCookies()],
