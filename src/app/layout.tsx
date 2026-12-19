@@ -6,7 +6,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
       <body style={{ fontFamily: "system-ui, sans-serif", margin: 0, color: "#0B2A6F" }}>
-        <main style={{ maxWidth: 420, margin: "40px auto", padding: 16 }}>{children}</main>
+        <main style={{ maxWidth: 720, margin: "40px auto", padding: 16 }}>{children}</main>
       </body>
     </html>
   );
