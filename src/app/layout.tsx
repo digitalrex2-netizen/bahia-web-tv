@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </header>
         <main style={{ maxWidth: 720, margin: "24px auto", padding: "0 16px" }}>{children}</main>
         <footer style={{ textAlign: "right", fontSize: 10, padding: 16 }}>
-          <a href="/quem-somos" style={{ color: "inherit" }}>Quem somos</a> · <a href="/expediente" style={{ color: "inherit" }}>Expediente</a> · <a href="/privacidade" style={{ color: "inherit" }}>Privacidade</a> · <a href="/correcoes" style={{ color: "inherit" }}>Correções</a> · <a href="/login" style={{ color: "inherit" }}>Redação</a> · Criação: óiaapp.com.br, Jacobina-BA-2026
+          <a href="/participe" style={{ color: "inherit" }}>Participe</a> · <a href="/quem-somos" style={{ color: "inherit" }}>Quem somos</a> · <a href="/expediente" style={{ color: "inherit" }}>Expediente</a> · <a href="/privacidade" style={{ color: "inherit" }}>Privacidade</a> · <a href="/correcoes" style={{ color: "inherit" }}>Correções</a> · <a href="/login" style={{ color: "inherit" }}>Redação</a> · Criação: óiaapp.com.br, Jacobina-BA-2026
         </footer>
       </body>
     </html>

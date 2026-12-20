@@ -18,7 +18,7 @@ export default async function Painel() {
       <h1>Painel</h1>
       <p>{u.nome} · {u.papel}</p>
       {publica && !u.doisFatores && <Ativar2FA />}
-      <p><a href="/painel/materias/nova">+ Nova matéria</a> · <a href="/noticias">Ver notícias publicadas</a></p>
+      <p><a href="/painel/materias/nova">+ Nova matéria</a> · <a href="/noticias">Ver notícias publicadas</a>{pode(u.papel, "editar_de_outros") && <> · <a href="/painel/envios">Envios do público</a></>}{pode(u.papel, "gerenciar_usuarios") && <> · <a href="/painel/equipe">Equipe</a></>}</p>
       <h2>Matérias</h2>
       {lista.length === 0 ? (
         <p>Nenhuma matéria ainda.</p>
