@@ -15,6 +15,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <nav style={{ display: "flex", gap: 16, justifyContent: "center" }}>
             <a href="/">Início</a>
             <a href="/noticias">Notícias</a>
+            <a href="/tv">Web TV</a>
           </nav>
         </header>
         <main style={{ maxWidth: 720, margin: "24px auto", padding: "0 16px" }}>{children}</main>
