@@ -82,3 +82,47 @@ export async function listarOpcoes() {
   ]);
   return { editorias: e.rows, territorios: t.rows };
 }
+
+export type Secao = { tipo: "editoria" | "territorio"; nome: string; slug: string };
+
+export async function obterSecao(tipo: Secao["tipo"], slug: string): Promise<Secao | null> {
+  const tabela = tipo === "editoria" ? "editorias" : "territorios";
+  const r = await pool().query<{ nome: string; slug: string }>(`select nome, slug from ${tabela} where slug = $1`, [slug]);
+  return r.rows[0] ? { tipo, ...r.rows[0] } : null;
+}
+
+// Território inclui os filhos (Bahia reúne Chapada Diamantina e Jacobina).
+export async function listarPorSecao(s: Secao): Promise<Materia[]> {
+  const filtro =
+    s.tipo === "editoria"
+      ? "m.editoria_id = (select id from editorias where slug = $1)"
+      : "m.territorio_id in (with recursive t as (select id from territorios where slug = $1 union all select x.id from territorios x join t on x.superior_id = t.id) select id from t)";
+  const r = await pool().query<Materia>(
+    `select ${colunas} ${juncao} where m.situacao = 'publicada' and ${filtro} order by m.publicada_em desc limit 50`,
+    [s.slug],
+  );
+  return r.rows;
+}
+
+export async function listarSecoes() {
+  const [e, t] = await Promise.all([
+    pool().query<{ nome: string; slug: string }>("select nome, slug from editorias order by nome"),
+    pool().query<{ nome: string; slug: string }>("select nome, slug from territorios order by id"),
+  ]);
+  return { editorias: e.rows, territorios: t.rows };
+}
+
+export async function secoesDaMateria(m: Pick<Materia, "editoria_id" | "territorio_id">) {
+  const [e, t] = await Promise.all([
+    m.editoria_id ? pool().query<{ nome: string; slug: string }>("select nome, slug from editorias where id=$1", [m.editoria_id]) : null,
+    m.territorio_id ? pool().query<{ nome: string; slug: string }>("select nome, slug from territorios where id=$1", [m.territorio_id]) : null,
+  ]);
+  return { editoria: e?.rows[0] ?? null, territorio: t?.rows[0] ?? null };
+}
+
+export async function todasPublicadasParaIndice(): Promise<{ slug: string; titulo: string; texto: string; publicada_em: Date; atualizada_em: Date }[]> {
+  const r = await pool().query(
+    "select slug, titulo, texto, publicada_em, atualizada_em from materias where situacao='publicada' order by publicada_em desc limit 200",
+  );
+  return r.rows;
+}
