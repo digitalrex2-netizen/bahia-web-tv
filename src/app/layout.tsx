@@ -18,6 +18,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <a href="/secoes">Seções</a>
             <a href="/tv">Web TV</a>
           </nav>
+          <form action="/busca" method="get" role="search" style={{ marginTop: 8 }}>
+            <input type="search" name="q" maxLength={100} placeholder="Buscar matérias" aria-label="Buscar matérias" style={{ fontSize: 13, padding: "2px 6px", width: 160 }} />
+          </form>
         </header>
         <main style={{ maxWidth: 720, margin: "24px auto", padding: "0 16px" }}>{children}</main>
         <footer style={{ textAlign: "right", fontSize: 10, padding: 16 }}>

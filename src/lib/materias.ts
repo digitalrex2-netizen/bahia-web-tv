@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { pool } from "./db";
 import type { Situacao } from "./fluxo";
+import { escaparLike } from "./busca";
 
 export type Materia = {
   id: string;
@@ -123,6 +124,15 @@ export async function secoesDaMateria(m: Pick<Materia, "editoria_id" | "territor
 export async function todasPublicadasParaIndice(): Promise<{ slug: string; titulo: string; texto: string; publicada_em: Date; atualizada_em: Date }[]> {
   const r = await pool().query(
     "select slug, titulo, texto, publicada_em, atualizada_em from materias where situacao='publicada' order by publicada_em desc limit 200",
+  );
+  return r.rows;
+}
+
+export async function buscarPublicadas(termo: string): Promise<Materia[]> {
+  const padrao = `%${escaparLike(termo)}%`;
+  const r = await pool().query<Materia>(
+    `select ${colunas} ${juncao} where m.situacao = 'publicada' and (m.titulo ilike $1 or m.texto ilike $1) order by m.publicada_em desc limit 30`,
+    [padrao],
   );
   return r.rows;
 }
