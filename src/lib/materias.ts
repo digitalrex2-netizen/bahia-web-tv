@@ -146,3 +146,22 @@ export async function listarRelacionadas(m: Pick<Materia, "id" | "editoria_id" |
   );
   return r.rows;
 }
+
+export const POR_PAGINA = 20;
+
+export function normalizarPagina(v: unknown): number {
+  const b = Array.isArray(v) ? v[0] : v;
+  const n = typeof b === "string" && /^\d{1,6}$/.test(b) ? Number(b) : 1;
+  return n >= 1 ? n : 1;
+}
+
+export async function listarPublicadasPaginado(pagina: number): Promise<{ itens: Materia[]; total: number }> {
+  const [r, c] = await Promise.all([
+    pool().query<Materia>(
+      `select ${colunas} ${juncao} where m.situacao = 'publicada' order by m.publicada_em desc, m.id limit $1 offset $2`,
+      [POR_PAGINA, (pagina - 1) * POR_PAGINA],
+    ),
+    pool().query<{ n: string }>("select count(*) as n from materias where situacao = 'publicada'"),
+  ]);
+  return { itens: r.rows, total: Number(c.rows[0]?.n ?? 0) };
+}
