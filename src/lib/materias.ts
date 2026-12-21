@@ -136,3 +136,13 @@ export async function buscarPublicadas(termo: string): Promise<Materia[]> {
   );
   return r.rows;
 }
+
+export async function listarRelacionadas(m: Pick<Materia, "id" | "editoria_id" | "territorio_id">): Promise<Materia[]> {
+  if (m.editoria_id == null && m.territorio_id == null) return [];
+  const r = await pool().query<Materia>(
+    `select ${colunas} ${juncao} where m.situacao = 'publicada' and m.id <> $1
+       and (m.editoria_id = $2::int or m.territorio_id = $3::int) order by m.publicada_em desc limit 3`,
+    [m.id, m.editoria_id, m.territorio_id],
+  );
+  return r.rows;
+}

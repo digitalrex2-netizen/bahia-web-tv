@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { obterPublicada, secoesDaMateria } from "@/lib/materias";
+import { listarRelacionadas, obterPublicada, secoesDaMateria } from "@/lib/materias";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const m = await obterPublicada((await params).slug);
@@ -14,7 +14,7 @@ export default async function Noticia({ params }: { params: Promise<{ slug: stri
   const { slug } = await params;
   const m = await obterPublicada(slug);
   if (!m) notFound();
-  const sec = await secoesDaMateria(m);
+  const [sec, relacionadas] = await Promise.all([secoesDaMateria(m), listarRelacionadas(m)]);
   return (
     <article>
       <p><a href="/noticias">← Notícias</a></p>
@@ -33,6 +33,19 @@ export default async function Noticia({ params }: { params: Promise<{ slug: stri
       <ul>
         {m.fontes.map((f) => <li key={f}><a href={f} rel="noopener noreferrer nofollow">{f}</a></li>)}
       </ul>
+      {relacionadas.length > 0 && (
+        <>
+          <h2>Matérias relacionadas</h2>
+          <ul>
+            {relacionadas.map((r) => (
+              <li key={r.id}>
+                <a href={`/noticias/${r.slug}`}>{r.titulo}</a>
+                <small style={{ display: "block" }}>{r.publicada_em?.toLocaleDateString("pt-BR", { timeZone: "America/Bahia" })}</small>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </article>
   );
 }
