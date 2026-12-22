@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { exigirUsuario } from "@/lib/sessao";
 import { listarOpcoes, obterPorId } from "@/lib/materias";
 import { podeEditar, podeMudar, type Situacao } from "@/lib/fluxo";
-import { mudarSituacao, salvarMateria } from "../../actions";
+import { mudarSituacao, removerFoto, salvarFoto, salvarMateria } from "../../actions";
+import { obterCapa } from "@/lib/fotos";
+import { FotoCapa } from "../foto";
 import { Formulario } from "../formulario";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +32,7 @@ export default async function Materia({
   const edita = podeEditar(m.situacao, ctx);
   const visivel = edita.ok || ehAutor;
   if (!visivel) notFound();
-  const o = await listarOpcoes();
+  const [o, capa] = await Promise.all([listarOpcoes(), obterCapa(id)]);
   return (
     <>
       <p><a href="/painel">← Painel</a></p>
@@ -43,6 +45,7 @@ export default async function Materia({
       ) : (
         <p>Esta matéria não pode mais ser editada por você.</p>
       )}
+      {edita.ok && <FotoCapa enviar={salvarFoto.bind(null, id)} remover={removerFoto.bind(null, id)} atual={capa} />}
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
         {botoes
           .filter((b) => podeMudar(m.situacao, b.para, { ...ctx, doisFatores: true, fontes: 1 }).ok)

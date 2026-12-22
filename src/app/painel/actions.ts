@@ -4,7 +4,11 @@ import { pool } from "@/lib/db";
 import { exigirUsuario } from "@/lib/sessao";
 import { pode } from "@/lib/papeis";
 import { podeEditar, podeMudar, type Situacao } from "@/lib/fluxo";
+import { randomUUID } from "node:crypto";
+import { put } from "@vercel/blob";
 import { criarSlug, esquemaMateria, obterPorId } from "@/lib/materias";
+import { esquemaFoto, validarArquivoFoto } from "@/lib/foto-regras";
+import { definirCapa, tirarCapa } from "@/lib/fotos";
 
 function lerForm(f: FormData) {
   const vazio = (v: FormDataEntryValue | null) => (v === null || v === "" ? null : v);
@@ -96,4 +100,46 @@ export async function mudarSituacao(id: string, para: Situacao) {
   }
   await auditar(u.id, `situacao:${para}`, id);
   redirect(`/painel/materias/${id}?ok=${para}`);
+}
+
+async function exigirEdicao(id: string) {
+  const u = await exigirUsuario();
+  const m = await obterPorId(id);
+  if (!m) redirect("/painel");
+  const ok = podeEditar(m.situacao, { papel: u.papel, ehAutor: m.autor_id === u.id });
+  if (!ok.ok) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(ok.motivo)}`);
+  return u;
+}
+
+export async function salvarFoto(id: string, f: FormData) {
+  const u = await exigirEdicao(id);
+  const arq = f.get("foto");
+  const v = validarArquivoFoto(arq instanceof File ? arq : null);
+  if (!v.ok) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(v.motivo)}`);
+  const d = esquemaFoto.safeParse({
+    legenda: String(f.get("legenda") ?? ""),
+    credito: String(f.get("credito") ?? ""),
+    texto_alternativo: String(f.get("texto_alternativo") ?? ""),
+    largura: f.get("largura"),
+    altura: f.get("altura"),
+    autorizacao: f.get("autorizacao") === "on",
+  });
+  if (!d.success) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(d.error.issues[0]?.message ?? "Dados da foto inválidos")}`);
+  const arquivo = arq as File;
+  const blob = await put(`materias/${id}/${randomUUID()}.${v.ext}`, arquivo, {
+    access: "public",
+    contentType: arquivo.type,
+    addRandomSuffix: false,
+    cacheControlMaxAge: 31536000,
+  });
+  await definirCapa(id, u.id, { url: blob.url, ...d.data });
+  await auditar(u.id, "foto_capa", id);
+  redirect(`/painel/materias/${id}?ok=foto`);
+}
+
+export async function removerFoto(id: string) {
+  const u = await exigirEdicao(id);
+  await tirarCapa(id);
+  await auditar(u.id, "foto_capa_removida", id);
+  redirect(`/painel/materias/${id}?ok=foto_removida`);
 }

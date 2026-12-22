@@ -10,6 +10,7 @@
     "test": "node --test --experimental-strip-types tests/*.test.ts"
   },
   "dependencies": {
+    "@vercel/blob": "3.0.1",
     "better-auth": "1.4.21",
     "next": "16.5.3",
     "pg": "8.23.1",

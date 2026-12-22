@@ -17,7 +17,8 @@ export default async function Capa() {
   const resumo = manchete.texto.split(/\n{2,}/)[0] ?? "";
   return (
     <>
-      <article className="manchete">
+      <article className={manchete.capa_url ? "manchete com-foto" : "manchete"}>
+        {manchete.capa_url && <img className="manchete-foto" src={manchete.capa_url} alt={manchete.capa_alt ?? ""} fetchPriority="high" width={1600} height={900} />}
         <span className="chapeu">Manchete · <time dateTime={manchete.publicada_em?.toISOString()}>{dataLonga(manchete.publicada_em)}</time></span>
         <h1><a href={`/noticias/${manchete.slug}`}>{manchete.titulo}</a></h1>
         <p>{resumo.length > 280 ? `${resumo.slice(0, 280)}…` : resumo}</p>

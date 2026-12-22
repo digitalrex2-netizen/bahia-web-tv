@@ -49,7 +49,7 @@ export function resumo(texto: string, max = 160): string {
   return (espaco > max * 0.6 ? corte.slice(0, espaco) : corte) + "…";
 }
 
-export function noticiaJsonLd(m: DadosNoticia, sec: { editoria: Secao; territorio: Secao }, base: string) {
+export function noticiaJsonLd(m: DadosNoticia, sec: { editoria: Secao; territorio: Secao }, base: string, imagem?: string) {
   const url = `${base}/noticias/${m.slug}`;
   const noticia = {
     "@context": "https://schema.org",
@@ -63,7 +63,7 @@ export function noticiaJsonLd(m: DadosNoticia, sec: { editoria: Secao; territori
     dateModified: m.atualizada_em.toISOString(),
     author: { "@type": "Person", name: m.autor_nome },
     publisher: organizacao(base),
-    image: [base + "/logo.webp"],
+    image: [imagem ?? base + "/logo.webp"],
     ...(sec.editoria ? { articleSection: sec.editoria.nome } : {}),
     ...(sec.territorio ? { contentLocation: { "@type": "Place", name: sec.territorio.nome } } : {}),
     ...(m.fontes.length ? { citation: m.fontes } : {}),

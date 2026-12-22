@@ -18,10 +18,14 @@ export type Materia = {
   territorio_id: number | null;
   publicada_em: Date | null;
   atualizada_em: Date;
+  capa_url: string | null;
+  capa_alt: string | null;
 };
 
 const colunas = `m.id, m.titulo, m.slug, m.texto, m.situacao, m.fontes, m.teve_ia, m.autor_id,
-  p.nome as autor_nome, m.editoria_id, m.territorio_id, m.publicada_em, m.atualizada_em`;
+  p.nome as autor_nome, m.editoria_id, m.territorio_id, m.publicada_em, m.atualizada_em,
+  (select f.url from midias f where f.materia_id = m.id and f.capa) as capa_url,
+  (select f.texto_alternativo from midias f where f.materia_id = m.id and f.capa) as capa_alt`;
 const juncao = "from materias m join perfis p on p.id = m.autor_id";
 
 export const esquemaMateria = z.object({

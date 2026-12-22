@@ -6,7 +6,7 @@ const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https:",
+  "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self'",
   "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
@@ -19,6 +19,8 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Fotos chegam já reduzidas pelo navegador (até 1600 px); o limite da Vercel por requisição é 4,5 MB.
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
   headers: async () => [
     {
       source: "/:path*",
