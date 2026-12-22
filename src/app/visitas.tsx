@@ -10,7 +10,7 @@ export function Visitas() {
       .catch(() => {});
   }, []);
   return (
-    <p style={{ fontSize: 11, color: "#8a93a8", margin: 0, minHeight: 14 }}>
+    <p className="visitas" style={{ color: "#dfe7fb" }}>
       {total === null ? "" : `Visitas: ${total.toLocaleString("pt-BR")}`}
     </p>
   );

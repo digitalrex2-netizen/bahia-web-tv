@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "./globals.css";
 import { Visitas } from "./visitas";
 import { jsonLdSeguro, organizacao, urlBase } from "@/lib/seo";
 
@@ -9,32 +10,53 @@ export const metadata = {
   // Teste não é indexado; liberar só no lançamento oficial.
   robots: { index: false, follow: false },
   icons: { icon: "/icone.png" },
+  alternates: { types: { "application/rss+xml": [{ url: "/feed.xml", title: "Bahia Web TV" }] } },
   openGraph: { siteName: "Bahia Web TV", locale: "pt_BR", type: "website", images: [{ url: "/logo.webp", alt: "Bahia Web TV" }] },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body style={{ fontFamily: "system-ui, sans-serif", margin: 0, color: "#0B2A6F", background: "#fff" }}>
+      <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSeguro(organizacao(urlBase())) }} />
-        <header style={{ borderBottom: "4px solid #d5121b", textAlign: "center", padding: 8 }}>
-          <a href="/">
-            <img src="/logo.webp" alt="Bahia Web TV" width={110} height={110} style={{ height: "auto" }} fetchPriority="high" />
-          </a>
-          <Visitas />
-          <nav style={{ display: "flex", gap: 16, justifyContent: "center" }}>
-            <a href="/">Início</a>
-            <a href="/noticias">Notícias</a>
-            <a href="/secoes">Seções</a>
-            <a href="/tv">Web TV</a>
-          </nav>
-          <form action="/busca" method="get" role="search" style={{ marginTop: 8 }}>
-            <input type="search" name="q" maxLength={100} placeholder="Buscar matérias" aria-label="Buscar matérias" style={{ fontSize: 13, padding: "2px 6px", width: 160 }} />
-          </form>
+        <a className="pular" href="#conteudo">Pular para o conteúdo</a>
+        <header className="topo">
+          <div className="topo-faixa" aria-hidden="true" />
+          <div className="topo-dentro">
+            <a href="/" className="marca" aria-label="Bahia Web TV, página inicial">
+              <img src="/logo.webp" alt="" width={56} height={56} fetchPriority="high" />
+              <span>Bahia Web TV</span>
+            </a>
+            <nav className="menu" aria-label="Principal">
+              <a href="/">Início</a>
+              <a href="/noticias">Notícias</a>
+              <a href="/secoes">Seções</a>
+              <a href="/tv" className="tv">● Web TV</a>
+              <a href="/participe">Participe</a>
+            </nav>
+            <form action="/busca" method="get" role="search" className="busca-topo">
+              <input type="search" name="q" maxLength={100} placeholder="Buscar matérias" aria-label="Buscar matérias" />
+            </form>
+          </div>
         </header>
-        <main style={{ maxWidth: 720, margin: "24px auto", padding: "0 16px" }}>{children}</main>
-        <footer style={{ textAlign: "right", fontSize: 10, padding: 16 }}>
-          <a href="/participe" style={{ color: "inherit" }}>Participe</a> · <a href="/quem-somos" style={{ color: "inherit" }}>Quem somos</a> · <a href="/expediente" style={{ color: "inherit" }}>Expediente</a> · <a href="/privacidade" style={{ color: "inherit" }}>Privacidade</a> · <a href="/correcoes" style={{ color: "inherit" }}>Correções</a> · <a href="/login" style={{ color: "inherit" }}>Redação</a> · Criação: óiaapp.com.br, Jacobina-BA-2026
+        <main id="conteudo" className="conteudo">{children}</main>
+        <footer className="rodape">
+          <div className="rodape-dentro">
+            <div>
+              <strong style={{ color: "#fff" }}>Bahia Web TV</strong>
+              <div>Informação, cultura e entretenimento. Jacobina, Chapada Diamantina e toda a Bahia.</div>
+              <Visitas />
+            </div>
+            <nav aria-label="Institucional">
+              <a href="/quem-somos">Quem somos</a>
+              <a href="/expediente">Expediente</a>
+              <a href="/privacidade">Privacidade</a>
+              <a href="/correcoes">Correções</a>
+              <a href="/feed.xml">RSS</a>
+              <a href="/login">Redação</a>
+            </nav>
+            <div className="assinatura">Criação: óiaapp.com.br, Jacobina-BA-2026</div>
+          </div>
         </footer>
       </body>
     </html>

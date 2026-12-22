@@ -1,43 +1,34 @@
 import { listarPublicadas } from "@/lib/materias";
+import { GradeMaterias, dataLonga } from "./_ui/listas";
 
 export const dynamic = "force-dynamic";
-
-const data = (d: Date | null) =>
-  d?.toLocaleDateString("pt-BR", { timeZone: "America/Bahia", day: "2-digit", month: "long", year: "numeric" });
 
 export default async function Capa() {
   const [manchete, ...demais] = await listarPublicadas();
   if (!manchete) {
     return (
-      <>
+      <section className="manchete">
+        <span className="chapeu">Bahia Web TV</span>
         <h1>A Bahia em movimento</h1>
         <p>Informação, voz e conexão com a nossa gente. As primeiras matérias chegam em breve.</p>
-      </>
+      </section>
     );
   }
   const resumo = manchete.texto.split(/\n{2,}/)[0] ?? "";
   return (
     <>
-      <article>
-        <small>Manchete · {data(manchete.publicada_em)}</small>
-        <h1 style={{ margin: "4px 0" }}>
-          <a href={`/noticias/${manchete.slug}`} style={{ color: "inherit", textDecoration: "none" }}>{manchete.titulo}</a>
-        </h1>
+      <article className="manchete">
+        <span className="chapeu">Manchete · <time dateTime={manchete.publicada_em?.toISOString()}>{dataLonga(manchete.publicada_em)}</time></span>
+        <h1><a href={`/noticias/${manchete.slug}`}>{manchete.titulo}</a></h1>
         <p>{resumo.length > 280 ? `${resumo.slice(0, 280)}…` : resumo}</p>
-        <p><a href={`/noticias/${manchete.slug}`}>Ler matéria completa</a></p>
+        <p><a className="botao" href={`/noticias/${manchete.slug}`}>Ler matéria completa</a></p>
       </article>
       {demais.length > 0 && (
-        <>
-          <h2>Últimas notícias</h2>
-          <ul style={{ paddingLeft: 18 }}>
-            {demais.slice(0, 8).map((m) => (
-              <li key={m.id} style={{ marginBottom: 8 }}>
-                <a href={`/noticias/${m.slug}`}>{m.titulo}</a>
-                <small style={{ display: "block" }}>{data(m.publicada_em)}</small>
-              </li>
-            ))}
-          </ul>
-        </>
+        <section aria-labelledby="ultimas">
+          <h2 id="ultimas">Últimas notícias</h2>
+          <GradeMaterias itens={demais.slice(0, 9)} />
+          <p style={{ textAlign: "center", marginTop: 24 }}><a href="/noticias">Ver todas as notícias →</a></p>
+        </section>
       )}
     </>
   );

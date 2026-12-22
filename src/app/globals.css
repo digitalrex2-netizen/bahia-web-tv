@@ -1,0 +1,112 @@
+/* Design system Bahia Web TV — identidade "Arcos de Sinal" (azul-marinho, vermelho, laranja). */
+:root {
+  --azul: #0b2a6f;
+  --azul-2: #13398f;
+  --vermelho: #d5121b;
+  --laranja: #f28c1b;
+  --fundo: #ffffff;
+  --superficie: #f4f6fb;
+  --borda: #dde3ef;
+  --texto: #14213d;
+  --texto-2: #4a5672;
+  --link: #13398f;
+  --raio: 12px;
+  --sombra: 0 1px 2px rgb(11 42 111 / 6%), 0 4px 16px rgb(11 42 111 / 6%);
+  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-leitura: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #0b1224;
+    --superficie: #121b33;
+    --borda: #24304f;
+    --texto: #e8ecf6;
+    --texto-2: #a9b3cc;
+    --link: #8fb0ff;
+    --sombra: none;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--fonte); color: var(--texto); background: var(--fundo); line-height: 1.55; font-size: 17px; }
+a { color: var(--link); text-underline-offset: 2px; }
+a:hover { color: var(--vermelho); }
+:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { line-height: 1.2; color: var(--texto); letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.4rem); margin: 0.4em 0; }
+h2 { font-size: 1.35rem; margin: 1.6em 0 0.6em; }
+img { max-width: 100%; height: auto; }
+small, .meta { color: var(--texto-2); font-size: 0.85rem; }
+input, button, select, textarea { font: inherit; }
+input[type="search"], input[type="text"], input[type="email"], input[type="password"], textarea, select {
+  border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; background: var(--fundo); color: var(--texto);
+}
+button, .botao { background: var(--azul); color: #fff; border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; }
+button:hover, .botao:hover { background: var(--vermelho); color: #fff; }
+
+.pular { position: absolute; left: -9999px; }
+.pular:focus { left: 8px; top: 8px; background: var(--fundo); padding: 8px; z-index: 10; }
+
+/* Cabeçalho */
+.topo { background: var(--fundo); border-bottom: 4px solid var(--vermelho); position: sticky; top: 0; z-index: 5; }
+.topo-faixa { height: 4px; background: linear-gradient(90deg, var(--azul), var(--laranja), var(--vermelho)); }
+.topo-dentro { max-width: 1120px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.marca { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.marca img { width: 56px; height: 56px; border-radius: 10px; }
+.marca span { font-weight: 800; font-size: 1.2rem; color: var(--azul); }
+@media (prefers-color-scheme: dark) { .marca span { color: #fff; } }
+.menu { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+.menu a { text-decoration: none; font-weight: 600; color: var(--texto); padding: 6px 10px; border-radius: 8px; }
+.menu a:hover { background: var(--superficie); color: var(--vermelho); }
+.menu a.tv { color: var(--vermelho); }
+.busca-topo input { width: 180px; }
+.visitas { font-size: 0.75rem; color: var(--texto-2); margin: 0; min-height: 1em; }
+@media (max-width: 640px) {
+  .topo { position: static; }
+  .marca img { width: 44px; height: 44px; }
+  .busca-topo { width: 100%; }
+  .busca-topo input { width: 100%; }
+}
+
+/* Conteúdo */
+.conteudo { max-width: 1120px; margin: 24px auto 48px; padding: 0 16px; min-height: 60vh; }
+.leitura { max-width: 720px; margin: 0 auto; }
+.leitura .corpo p { font-family: var(--fonte-leitura); font-size: 1.15rem; line-height: 1.7; }
+.chapeu { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.78rem; font-weight: 700; color: var(--vermelho); }
+.chapeu a { color: inherit; text-decoration: none; }
+.selo-ia { display: inline-block; background: var(--superficie); border: 1px solid var(--borda); border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; }
+.fontes { font-size: 0.9rem; word-break: break-all; }
+
+/* Manchete e cartões */
+.manchete { background: linear-gradient(135deg, var(--azul), var(--azul-2)); color: #fff; border-radius: var(--raio); padding: clamp(20px, 4vw, 40px); box-shadow: var(--sombra); }
+.manchete h1 { color: #fff; margin: 8px 0 12px; }
+.manchete h1 a { color: #fff; text-decoration: none; }
+.manchete p { color: #dfe7fb; font-size: 1.05rem; max-width: 70ch; }
+.manchete .chapeu { color: var(--laranja); }
+.manchete .botao { background: var(--vermelho); }
+.manchete .botao:hover { background: var(--laranja); }
+.grade { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px; display: flex; flex-direction: column; gap: 6px; border-top: 4px solid var(--azul); }
+.cartao:hover { border-top-color: var(--vermelho); }
+.cartao h3 { font-size: 1.05rem; margin: 0; }
+.cartao h3 a { color: var(--texto); text-decoration: none; }
+.cartao h3 a:hover { color: var(--vermelho); }
+.cartao p { margin: 0; color: var(--texto-2); font-size: 0.92rem; }
+.lista { list-style: none; padding: 0; margin: 0; }
+.lista li { padding: 12px 0; border-bottom: 1px solid var(--borda); }
+.lista li a { font-weight: 600; text-decoration: none; color: var(--texto); }
+.lista li a:hover { color: var(--vermelho); }
+.paginacao { display: flex; gap: 16px; justify-content: center; align-items: center; margin-top: 24px; }
+.chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips a { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--superficie); border: 1px solid var(--borda); text-decoration: none; font-weight: 600; }
+.vazio { background: var(--superficie); border-radius: var(--raio); padding: 24px; text-align: center; color: var(--texto-2); }
+
+/* Rodapé */
+.rodape { background: var(--azul); color: #dfe7fb; padding: 32px 16px; font-size: 0.9rem; }
+.rodape-dentro { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; }
+.rodape a { color: #fff; }
+.rodape nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.rodape .assinatura { width: 100%; font-size: 0.8rem; opacity: 0.8; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

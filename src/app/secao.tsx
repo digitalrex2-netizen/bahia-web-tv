@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ListaMaterias } from "./_ui/listas";
 import { listarPorSecao, obterSecao, type Secao } from "@/lib/materias";
 
 export async function PaginaSecao({ tipo, slug }: { tipo: Secao["tipo"]; slug: string }) {
@@ -8,18 +9,13 @@ export async function PaginaSecao({ tipo, slug }: { tipo: Secao["tipo"]; slug: s
   return (
     <>
       <p><a href="/secoes">← Seções</a></p>
+      <span className="chapeu">{s.tipo === "editoria" ? "Editoria" : "Onde aconteceu"}</span>
       <h1>{s.nome}</h1>
+      <p className="meta"><a href={`/${s.tipo}/${s.slug}/feed.xml`}>Assinar o RSS desta seção</a></p>
       {lista.length === 0 ? (
-        <p>Nenhuma matéria publicada nesta seção ainda.</p>
+        <p className="vazio">Nenhuma matéria publicada nesta seção ainda.</p>
       ) : (
-        <ul>
-          {lista.map((m) => (
-            <li key={m.id}>
-              <a href={`/noticias/${m.slug}`}>{m.titulo}</a>
-              <small style={{ display: "block" }}>{m.publicada_em?.toLocaleDateString("pt-BR", { timeZone: "America/Bahia" })}</small>
-            </li>
-          ))}
-        </ul>
+        <ListaMaterias itens={lista} />
       )}
     </>
   );

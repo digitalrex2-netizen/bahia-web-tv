@@ -9,9 +9,9 @@ export default async function Secoes() {
     <>
       <h1>Seções</h1>
       <h2>Editorias</h2>
-      <ul>{editorias.map((e) => <li key={e.slug}><a href={`/editoria/${e.slug}`}>{e.nome}</a></li>)}</ul>
+      <ul className="chips">{editorias.map((e) => <li key={e.slug}><a href={`/editoria/${e.slug}`}>{e.nome}</a></li>)}</ul>
       <h2>Onde aconteceu</h2>
-      <ul>{territorios.map((t) => <li key={t.slug}><a href={`/territorio/${t.slug}`}>{t.nome}</a></li>)}</ul>
+      <ul className="chips">{territorios.map((t) => <li key={t.slug}><a href={`/territorio/${t.slug}`}>{t.nome}</a></li>)}</ul>
     </>
   );
 }

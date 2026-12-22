@@ -28,28 +28,28 @@ export default async function Noticia({ params }: { params: Promise<{ slug: stri
   if (!m) notFound();
   const [sec, relacionadas] = await Promise.all([secoesDaMateria(m), listarRelacionadas(m)]);
   return (
-    <article>
+    <article className="leitura">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSeguro(noticiaJsonLd(m, sec, urlBase())) }} />
       <p><a href="/noticias">← Notícias</a></p>
-      <p><small>
+      <p className="chapeu">
         {sec.editoria && <a href={`/editoria/${sec.editoria.slug}`}>{sec.editoria.nome}</a>}
         {sec.editoria && sec.territorio && " · "}
         {sec.territorio && <a href={`/territorio/${sec.territorio.slug}`}>{sec.territorio.nome}</a>}
-      </small></p>
+      </p>
       <h1>{m.titulo}</h1>
-      <p><small>
-        Por {m.autor_nome} · {m.publicada_em?.toLocaleDateString("pt-BR", { timeZone: "America/Bahia" })}
-        {m.teve_ia ? " · Com apoio de inteligência artificial e revisão humana" : ""}
-      </small></p>
-      {m.texto.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+      <p className="meta">
+        Por <strong>{m.autor_nome}</strong> · <time dateTime={m.publicada_em?.toISOString()}>{m.publicada_em?.toLocaleDateString("pt-BR", { timeZone: "America/Bahia" })}</time>
+        {m.teve_ia ? <> · <span className="selo-ia">Com apoio de inteligência artificial e revisão humana</span></> : null}
+      </p>
+      <div className="corpo">{m.texto.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>
       <h2>Fontes</h2>
-      <ul>
+      <ul className="fontes">
         {m.fontes.map((f) => <li key={f}><a href={f} rel="noopener noreferrer nofollow">{f}</a></li>)}
       </ul>
       {relacionadas.length > 0 && (
         <>
           <h2>Matérias relacionadas</h2>
-          <ul>
+          <ul className="lista">
             {relacionadas.map((r) => (
               <li key={r.id}>
                 <a href={`/noticias/${r.slug}`}>{r.titulo}</a>

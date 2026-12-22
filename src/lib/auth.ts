@@ -17,6 +17,19 @@ export const auth = betterAuth({
   trustedOrigins: ["https://bahiawebtv.com.br", "https://teste.bahiawebtv.com.br"],
   database: pool(),
   emailAndPassword: { enabled: true, minPasswordLength: 12 },
+  // Limite de tentativas guardado no banco (vale entre instâncias da Vercel). Tabela em db/003_rate_limit.sql.
+  rateLimit: {
+    enabled: true,
+    storage: "database",
+    window: 60,
+    max: 60,
+    customRules: {
+      "/sign-in/email": { window: 300, max: 5 },
+      "/sign-up/email": { window: 3600, max: 5 },
+      "/two-factor/verify-totp": { window: 300, max: 5 },
+      "/two-factor/verify-backup-code": { window: 300, max: 5 },
+    },
+  },
   plugins: [twoFactor({ issuer: "Bahia Web TV" }), nextCookies()],
   databaseHooks: {
     user: {

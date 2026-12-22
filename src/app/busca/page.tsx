@@ -1,4 +1,5 @@
 import { normalizarTermo } from "@/lib/busca";
+import { ListaMaterias } from "../_ui/listas";
 import { buscarPublicadas } from "@/lib/materias";
 
 export const dynamic = "force-dynamic";
@@ -11,8 +12,8 @@ export default async function Busca({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <h1>Busca</h1>
-      <form action="/busca" method="get" role="search">
-        <input type="search" name="q" defaultValue={termo ?? ""} maxLength={100} aria-label="Termo de busca" style={{ padding: 4, width: "70%" }} />{" "}
+      <form action="/busca" method="get" role="search" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <input type="search" name="q" defaultValue={termo ?? ""} maxLength={100} aria-label="Termo de busca" style={{ width: "min(100%, 480px)" }} />{" "}
         <button type="submit">Buscar</button>
       </form>
       {!termo ? (
@@ -22,14 +23,7 @@ export default async function Busca({ searchParams }: { searchParams: Promise<{ 
       ) : (
         <>
           <p><small>{lista.length} resultado(s) para “{termo}”{lista.length === 30 ? " (mostrando os 30 mais recentes)" : ""}</small></p>
-          <ul>
-            {lista.map((m) => (
-              <li key={m.id}>
-                <a href={`/noticias/${m.slug}`}>{m.titulo}</a>
-                <small style={{ display: "block" }}>{m.publicada_em?.toLocaleDateString("pt-BR", { timeZone: "America/Bahia" })}</small>
-              </li>
-            ))}
-          </ul>
+          <ListaMaterias itens={lista} />
         </>
       )}
     </>
