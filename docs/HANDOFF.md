@@ -15,7 +15,7 @@ Painel (login + 2FA, matérias com fluxo e auditoria, equipe/convites, envios do
 
 22/12 (2ª rodada): visual novo (`src/app/globals.css`, modo escuro, capa com manchete e cartões), CSP e limite de tentativas do login no banco (tabela `rateLimit`, `db/003_rate_limit.sql`, já aplicada), `/sitemap-noticias.xml`, RSS por seção e busca em português sem acento com índice (`db/004_busca_portugues.sql`, aplicada). 28 testes. Conferido no navegador (computador e celular); sem erros de execução após publicar. Limite de tentativas não testado com login real.
 
-22/12 (3ª rodada): foto de capa nas matérias com Vercel Blob (store `bahia-web-tv-fotos`, `store_9mySpFOBOupwIN3d`, gru1, público; autorizado pelo responsável). Envio pelo painel da matéria; `db/005_fotos.sql` aplicada. 31 testes. **Envio real ainda não testado** (precisa login do responsável com 2FA).
+22/12 (3ª rodada): foto de capa nas matérias com Vercel Blob (store `bahia-web-tv-fotos`, `store_9mySpFOBOupwIN3d`, gru1, público; autorizado pelo responsável). Envio pelo painel da matéria; `db/005_fotos.sql` aplicada. 31 testes. Envio real testado pelo responsável em 22/12 (foto na matéria da fábrica de cimento): aparece na matéria e no cartão da capa.
 
 ## Próximo passo técnico sugerido
 Roteiro A: e2e com Playwright na CI. Roteiro B: tags, mais lidas, páginas de autor. Roteiro C: Lighthouse ≥95.
