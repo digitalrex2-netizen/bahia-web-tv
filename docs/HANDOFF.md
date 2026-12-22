@@ -13,10 +13,10 @@ Painel (login + 2FA, matérias com fluxo e auditoria, equipe/convites, envios do
 
 22/12: teste estava fora do ar (404 em tudo: projeto Vercel com framework vazio) → corrigido com `vercel.json` (`framework: nextjs`). SEO de notícia (JSON-LD NewsArticle/BreadcrumbList/Organization, canonical, Open Graph) em `src/lib/seo.ts`. CI (`.github/workflows/ci.yml`: tsc, testes, build) e Dependabot ligados. Decisões em `docs/DECISOES.md`.
 
-22/12 (2ª rodada): visual novo (`src/app/globals.css`, modo escuro, capa com manchete e cartões), CSP e limite de tentativas do login no banco (tabela `rateLimit`, `db/003_rate_limit.sql`, já aplicada), `/sitemap-noticias.xml` e RSS por seção. 28 testes. Conferido no navegador (computador e celular); sem erros de execução após publicar. Limite de tentativas não testado com login real.
+22/12 (2ª rodada): visual novo (`src/app/globals.css`, modo escuro, capa com manchete e cartões), CSP e limite de tentativas do login no banco (tabela `rateLimit`, `db/003_rate_limit.sql`, já aplicada), `/sitemap-noticias.xml`, RSS por seção e busca em português sem acento com índice (`db/004_busca_portugues.sql`, aplicada). 28 testes. Conferido no navegador (computador e celular); sem erros de execução após publicar. Limite de tentativas não testado com login real.
 
 ## Próximo passo técnico sugerido
-Roteiro A: e2e com Playwright na CI. Roteiro B: imagens nas matérias (precisa escolher armazenamento; Vercel Blob tem cota grátis, pedir autorização se houver custo), tags, mais lidas, páginas de autor, busca full-text em português com índice. Roteiro C: Lighthouse ≥95.
+Roteiro A: e2e com Playwright na CI. Roteiro B: imagens nas matérias (precisa escolher armazenamento; Vercel Blob tem cota grátis, pedir autorização se houver custo), tags, mais lidas, páginas de autor. Roteiro C: Lighthouse ≥95.
 
 ## Pendências do responsável (peça-as com objetividade; não bloqueie o resto)
 1. Arquivar a matéria de teste do Ancelotti e decidir rascunhos no painel.
