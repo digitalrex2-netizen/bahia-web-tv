@@ -20,3 +20,12 @@ Next.js 16 (App Router, server actions) · TypeScript estrito · React 19 · Bet
 - Sem gastos nem contratação de serviços sem autorização.
 - Repositório é **público**: nada sensível nele; backups só criptografados.
 - Commits terminam com as linhas de atribuição pedidas pelo ambiente.
+
+## Conectores: o que pode e o que não pode usar
+- **Podem ser usados livremente (dentro das regras acima):** Vercel (projeto `bahia-web-tv`), Neon (projeto `broad-truth-99432652`), GitHub, Claude Docs (Documento Mestre).
+- **Proibidos sem autorização escrita do responsável na conversa:**
+  - **Hostinger** (pode controlar o DNS do domínio oficial; só no lançamento e quando ele mandar).
+  - **ElevenLabs** (gera custo).
+  - **Supabase** (não é mais usado; o banco é o Neon. Não ler, não criar, não alterar nada lá).
+  - **Google Drive** (só se o responsável pedir um arquivo específico).
+- Na Vercel, nunca alterar o projeto `bahia-web-tv-embreve` nem remover/adicionar domínios sem autorização.
