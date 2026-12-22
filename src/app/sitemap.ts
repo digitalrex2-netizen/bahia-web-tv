@@ -1,8 +1,9 @@
+import { urlBase } from "@/lib/seo";
 import type { MetadataRoute } from "next";
 import { todasPublicadasParaIndice, listarSecoes } from "@/lib/materias";
 
 export const dynamic = "force-dynamic";
-const BASE = process.env.BETTER_AUTH_URL ?? "https://teste.bahiawebtv.com.br";
+const BASE = urlBase();
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [m, s] = await Promise.all([todasPublicadasParaIndice(), listarSecoes()]);

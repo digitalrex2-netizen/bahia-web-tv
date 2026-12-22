@@ -1,0 +1,35 @@
+# Verificação em cada push e pull request: tipos, testes e build.
+# Não usa segredos nem banco real (valores fictícios só para o build).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Tipos
+        run: npx tsc --noEmit
+      - name: Testes
+        run: npm test
+      - name: Build
+        env:
+          DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+          BETTER_AUTH_SECRET: ci-apenas-para-build-nao-e-segredo-real-000
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npx next build
+      - name: Auditoria de dependências (só alerta)
+        run: npm audit --omit=dev --audit-level=high || true

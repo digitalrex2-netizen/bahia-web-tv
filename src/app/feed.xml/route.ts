@@ -1,7 +1,8 @@
+import { urlBase } from "@/lib/seo";
 import { todasPublicadasParaIndice } from "@/lib/materias";
 
 export const dynamic = "force-dynamic";
-const BASE = process.env.BETTER_AUTH_URL ?? "https://teste.bahiawebtv.com.br";
+const BASE = urlBase();
 const esc = (s: string) => s.replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[c]!);
 
 export async function GET() {

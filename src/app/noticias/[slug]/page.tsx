@@ -1,11 +1,23 @@
 import { notFound } from "next/navigation";
 import { listarRelacionadas, obterPublicada, secoesDaMateria } from "@/lib/materias";
+import { jsonLdSeguro, noticiaJsonLd, resumo, urlBase } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const m = await obterPublicada((await params).slug);
   if (!m) return {};
-  const d = m.texto.replace(/\s+/g, " ").slice(0, 160);
-  return { title: `${m.titulo} | Bahia Web TV`, description: d, openGraph: { title: m.titulo, description: d, type: "article", locale: "pt_BR", siteName: "Bahia Web TV" } };
+  const d = resumo(m.texto);
+  const url = `/noticias/${m.slug}`;
+  return {
+    title: `${m.titulo} | Bahia Web TV`,
+    description: d,
+    alternates: { canonical: url },
+    openGraph: {
+      title: m.titulo, description: d, type: "article", locale: "pt_BR", siteName: "Bahia Web TV", url,
+      images: [{ url: "/logo.webp", alt: "Bahia Web TV" }],
+      publishedTime: m.publicada_em?.toISOString(), modifiedTime: m.atualizada_em.toISOString(), authors: [m.autor_nome],
+    },
+    twitter: { card: "summary", title: m.titulo, description: d },
+  };
 }
 
 export const dynamic = "force-dynamic";
@@ -17,6 +29,7 @@ export default async function Noticia({ params }: { params: Promise<{ slug: stri
   const [sec, relacionadas] = await Promise.all([secoesDaMateria(m), listarRelacionadas(m)]);
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSeguro(noticiaJsonLd(m, sec, urlBase())) }} />
       <p><a href="/noticias">← Notícias</a></p>
       <p><small>
         {sec.editoria && <a href={`/editoria/${sec.editoria.slug}`}>{sec.editoria.nome}</a>}

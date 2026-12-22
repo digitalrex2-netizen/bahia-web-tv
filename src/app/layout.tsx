@@ -1,12 +1,22 @@
 import type { ReactNode } from "react";
 import { Visitas } from "./visitas";
+import { jsonLdSeguro, organizacao, urlBase } from "@/lib/seo";
 
-export const metadata = { title: "Bahia Web TV", robots: { index: false }, icons: { icon: "/icone.png" } };
+export const metadata = {
+  metadataBase: new URL(urlBase()),
+  title: "Bahia Web TV",
+  description: "Notícias e Web TV de Jacobina, da Chapada Diamantina e de toda a Bahia.",
+  // Teste não é indexado; liberar só no lançamento oficial.
+  robots: { index: false, follow: false },
+  icons: { icon: "/icone.png" },
+  openGraph: { siteName: "Bahia Web TV", locale: "pt_BR", type: "website", images: [{ url: "/logo.webp", alt: "Bahia Web TV" }] },
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
       <body style={{ fontFamily: "system-ui, sans-serif", margin: 0, color: "#0B2A6F", background: "#fff" }}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSeguro(organizacao(urlBase())) }} />
         <header style={{ borderBottom: "4px solid #d5121b", textAlign: "center", padding: 8 }}>
           <a href="/">
             <img src="/logo.webp" alt="Bahia Web TV" width={110} height={110} style={{ height: "auto" }} fetchPriority="high" />
