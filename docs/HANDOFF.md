@@ -13,8 +13,10 @@ Painel (login + 2FA, matérias com fluxo e auditoria, equipe/convites, envios do
 
 22/12: teste estava fora do ar (404 em tudo: projeto Vercel com framework vazio) → corrigido com `vercel.json` (`framework: nextjs`). SEO de notícia (JSON-LD NewsArticle/BreadcrumbList/Organization, canonical, Open Graph) em `src/lib/seo.ts`. CI (`.github/workflows/ci.yml`: tsc, testes, build) e Dependabot ligados. Decisões em `docs/DECISOES.md`.
 
+22/12 (2ª rodada): visual novo (`src/app/globals.css`, modo escuro, capa com manchete e cartões), CSP e limite de tentativas do login no banco (tabela `rateLimit`, `db/003_rate_limit.sql`, já aplicada), `/sitemap-noticias.xml` e RSS por seção. 28 testes. Conferido no navegador (computador e celular); sem erros de execução após publicar. Limite de tentativas não testado com login real.
+
 ## Próximo passo técnico sugerido
-Roteiro A: e2e básico com Playwright (capa, matéria, busca, login). Roteiro B: sitemap de notícias (Google News) e RSS por seção.
+Roteiro A: e2e com Playwright na CI. Roteiro B: imagens nas matérias (precisa escolher armazenamento; Vercel Blob tem cota grátis, pedir autorização se houver custo), tags, mais lidas, páginas de autor, busca full-text em português com índice. Roteiro C: Lighthouse ≥95.
 
 ## Pendências do responsável (peça-as com objetividade; não bloqueie o resto)
 1. Arquivar a matéria de teste do Ancelotti e decidir rascunhos no painel.
@@ -25,7 +27,8 @@ Roteiro A: e2e básico com Playwright (capa, matéria, busca, login). Roteiro B:
 
 ## Cuidados conhecidos
 - Capa, matéria (com relacionadas) e busca conferidas em navegador em 22/12. Paginação de /noticias não testada de verdade (só 4 publicadas).
-- Dependabot abriu PRs (#1 a #8). Não mesclados: revisar um a um; TypeScript 7 e @types/node 26 são saltos grandes.
+- Dependabot: 6 atualizações aplicadas. Abertos de propósito: #5 (@types/node 26; CI roda Node 22) e #6 (TypeScript 7, salto grande).
+- Outra sessão (Claude Code do responsável) também faz commits na `main`: sempre `git pull --rebase` antes de publicar.
 - Push na `main` publica sozinho no teste (Vercel ligada ao Git); PRs geram pré-visualizações protegidas.
 - Neon gratuito: o computação suspende após ~5 min ociosa (primeira requisição mais lenta); snapshots agendados indisponíveis.
 - Login do responsável: digitalrex2@gmail.com (cadastro só por convite; `perfis`).
