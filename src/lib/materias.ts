@@ -128,11 +128,17 @@ export async function todasPublicadasParaIndice(): Promise<{ slug: string; titul
   return r.rows;
 }
 
+// Busca em português, sem acento e com radicais (fábrica = fabricas), índice em db/004_busca_portugues.sql.
+// O ILIKE cobre pedaços de palavra (ex.: "Jaco"). Ordena por relevância e depois por data.
 export async function buscarPublicadas(termo: string): Promise<Materia[]> {
-  const padrao = `%${escaparLike(termo)}%`;
+  const doc = "to_tsvector('portuguese', f_unaccent(m.titulo || ' ' || m.texto))";
   const r = await pool().query<Materia>(
-    `select ${colunas} ${juncao} where m.situacao = 'publicada' and (m.titulo ilike $1 or m.texto ilike $1) order by m.publicada_em desc limit 30`,
-    [padrao],
+    `select ${colunas} ${juncao},
+       websearch_to_tsquery('portuguese', f_unaccent($1)) as tq
+     where m.situacao = 'publicada'
+       and (${doc} @@ tq or f_unaccent(m.titulo) ilike f_unaccent($2) or f_unaccent(m.texto) ilike f_unaccent($2))
+     order by ts_rank(${doc}, tq) desc, m.publicada_em desc limit 30`,
+    [termo, `%${escaparLike(termo)}%`],
   );
   return r.rows;
 }
