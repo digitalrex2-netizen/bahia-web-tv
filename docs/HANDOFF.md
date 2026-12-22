@@ -5,7 +5,7 @@
 - Vercel: team `team_e1FqM5gINAQoUIoe30dZ5yxK`; projeto do portal `bahia-web-tv` (`prj_aU2IM6tSrM0L5XTy7PooJMidNiuD`); projeto "Em breve" `bahia-web-tv-embreve` (`prj_PiBK8scEO2Qsq1UuCo9SLXMq9zxz`, domínio oficial — não tocar).
 - Deploy: `create_deployment` com gitSource {type:github, org:digitalrex2-netizen, repo:bahia-web-tv, ref:main}, target production (aprox. 2 min).
 - Banco: Neon, projeto `broad-truth-99432652`, branch `br-steep-pine-b6ng6vmd`, db `neondb` (São Paulo, PG 18). Papéis: dono (usado pelo app) e `contador` (só tabela `visitas`).
-- Variáveis na Vercel (valores NÃO estão no repo): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (= https://teste.bahiawebtv.com.br), `COUNTER_DATABASE_URL`; falta `YOUTUBE_CHANNEL_ID`.
+- Variáveis na Vercel (valores NÃO estão no repo): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (= https://teste.bahiawebtv.com.br), `COUNTER_DATABASE_URL`, `YOUTUBE_CHANNEL_ID`, `BLOB_READ_WRITE_TOKEN` (fotos).
 - Ferramentas úteis (conectores MCP): Vercel, Neon, GitHub. Docs de apoio: Documento Mestre em https://claude.ai/artifact/DnyvC2abUo6RwrtAwKgRB3.
 
 ## Já implementado
@@ -15,14 +15,16 @@ Painel (login + 2FA, matérias com fluxo e auditoria, equipe/convites, envios do
 
 22/12 (2ª rodada): visual novo (`src/app/globals.css`, modo escuro, capa com manchete e cartões), CSP e limite de tentativas do login no banco (tabela `rateLimit`, `db/003_rate_limit.sql`, já aplicada), `/sitemap-noticias.xml`, RSS por seção e busca em português sem acento com índice (`db/004_busca_portugues.sql`, aplicada). 28 testes. Conferido no navegador (computador e celular); sem erros de execução após publicar. Limite de tentativas não testado com login real.
 
+22/12 (3ª rodada): foto de capa nas matérias com Vercel Blob (store `bahia-web-tv-fotos`, `store_9mySpFOBOupwIN3d`, gru1, público; autorizado pelo responsável). Envio pelo painel da matéria; `db/005_fotos.sql` aplicada. 31 testes. **Envio real ainda não testado** (precisa login do responsável com 2FA).
+
 ## Próximo passo técnico sugerido
-Roteiro A: e2e com Playwright na CI. Roteiro B: imagens nas matérias (precisa escolher armazenamento; Vercel Blob tem cota grátis, pedir autorização se houver custo), tags, mais lidas, páginas de autor. Roteiro C: Lighthouse ≥95.
+Roteiro A: e2e com Playwright na CI. Roteiro B: tags, mais lidas, páginas de autor. Roteiro C: Lighthouse ≥95.
 
 ## Pendências do responsável (peça-as com objetividade; não bloqueie o resto)
 1. Arquivar a matéria de teste do Ancelotti e decidir rascunhos no painel.
 2. Cadastrar os 2 segredos do backup no GitHub e rodar "backup-banco" uma vez.
 3. Dados do Expediente (responsável, registro, CNPJ/CPF, endereço, e-mail, WhatsApp) → `src/lib/institucional.ts`.
-4. ID do canal YouTube (UC…) → variável `YOUTUBE_CHANNEL_ID` na Vercel.
+4. ~~ID do canal YouTube~~ feito em 22/12 (`YOUTUBE_CHANNEL_ID` na Vercel).
 5. Revisão jurídica de /privacidade e /correcoes.
 
 ## Cuidados conhecidos
