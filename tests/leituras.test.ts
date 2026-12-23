@@ -14,7 +14,7 @@ test("slug só nas páginas de matéria", () => {
   assert.equal(slugDaPagina("/busca"), null);
 });
 
-import { diaBahia, impressaoLeitura, ipDaRequisicao } from "../src/lib/leituras-servidor.ts";
+import { diaBahia, horaUtc, impressaoAnonima, impressaoLeitura, ipDaRequisicao } from "../src/lib/leituras-servidor.ts";
 
 test("impressão de leitura: estável, muda com dia/IP/matéria e não contém o IP", () => {
   const base = { dia: "2026-12-23", ip: "203.0.113.9", agente: "Mozilla", slug: "abc-1" };
@@ -33,4 +33,12 @@ test("IP do visitante e dia no fuso da Bahia", () => {
   assert.equal(ipDaRequisicao(h({ "x-real-ip": "5.6.7.8" })), "5.6.7.8");
   assert.equal(ipDaRequisicao(h({})), "desconhecido");
   assert.equal(diaBahia(new Date("2026-12-24T02:30:00Z")), "2026-12-23");
+});
+
+test("impressão anônima para limite de envios: muda por hora e por rótulo", () => {
+  const a = impressaoAnonima("s", "envio", ["2026-12-23T08", "1.2.3.4"]);
+  assert.equal(a, impressaoAnonima("s", "envio", ["2026-12-23T08", "1.2.3.4"]));
+  assert.notEqual(a, impressaoAnonima("s", "envio", ["2026-12-23T09", "1.2.3.4"]));
+  assert.notEqual(a, impressaoAnonima("s", "leitura", ["2026-12-23T08", "1.2.3.4"]));
+  assert.equal(horaUtc(new Date("2026-12-23T08:59:59Z")), "2026-12-23T08");
 });

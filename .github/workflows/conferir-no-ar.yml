@@ -1,0 +1,24 @@
+# Confere o site de teste depois de cada publicação na Vercel e a cada 6 horas.
+# Só lê páginas públicas; não usa segredos.
+name: conferir-no-ar
+on:
+  deployment_status: {}
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  conferir:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment_status.environment, 'Production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - name: Esperar o domínio apontar para a nova versão
+        if: github.event_name == 'deployment_status'
+        run: sleep 30
+      - run: node scripts/conferir-no-ar.mjs https://teste.bahiawebtv.com.br

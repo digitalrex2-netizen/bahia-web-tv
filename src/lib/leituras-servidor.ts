@@ -17,3 +17,13 @@ export function ipDaRequisicao(h: { get(nome: string): string | null }): string 
 export function diaBahia(agora: Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bahia" }).format(agora);
 }
+
+// Impressão anônima genérica (rótulo + partes), para limites por pessoa sem gravar IP.
+export function impressaoAnonima(segredo: string, rotulo: string, partes: string[]): string {
+  return createHmac("sha256", segredo).update([rotulo, ...partes].join("\n")).digest("base64url");
+}
+
+// Hora no formato AAAA-MM-DDTHH (UTC), para janelas de uma hora.
+export function horaUtc(agora: Date): string {
+  return agora.toISOString().slice(0, 13);
+}

@@ -16,7 +16,13 @@ export const auth = betterAuth({
   appName: "Bahia Web TV",
   trustedOrigins: ["https://bahiawebtv.com.br", "https://teste.bahiawebtv.com.br"],
   database: pool(),
-  emailAndPassword: { enabled: true, minPasswordLength: 12 },
+  emailAndPassword: { enabled: true, minPasswordLength: 12, maxPasswordLength: 128 },
+  // Sessão da redação: dura 2 dias sem uso, renovada a cada 4 h de uso; cookies sempre seguros em HTTPS.
+  session: { expiresIn: 60 * 60 * 24 * 2, updateAge: 60 * 60 * 4, freshAge: 60 * 15 },
+  advanced: {
+    useSecureCookies: (process.env.BETTER_AUTH_URL ?? "").startsWith("https://"),
+    cookiePrefix: "bwt",
+  },
   // Limite de tentativas guardado no banco (vale entre instâncias da Vercel). Tabela em db/003_rate_limit.sql.
   rateLimit: {
     enabled: true,

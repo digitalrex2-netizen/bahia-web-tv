@@ -1,7 +1,12 @@
 "use server";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { pool } from "@/lib/db";
 import { envioSchema } from "@/lib/validacao";
+import { horaUtc, impressaoAnonima, ipDaRequisicao } from "@/lib/leituras-servidor";
+
+const POR_PESSOA_HORA = 3;
+const TOTAL_HORA = 60;
 
 export async function enviarPauta(f: FormData) {
   if (String(f.get("site") ?? "") !== "") redirect("/participe?ok=1"); // isca anti-robô
@@ -11,13 +16,20 @@ export async function enviarPauta(f: FormData) {
     consentimento: f.get("consentimento") === "on",
   });
   if (!p.success) redirect("/participe?erro=1");
-  const lim = await pool().query(
-    "select count(*)::int as n from envios_publico where criado_em > now() - interval '1 hour'",
+  // Limite por pessoa (impressão HMAC do IP na hora, sem gravar o IP) e um teto geral.
+  const segredo = process.env.BETTER_AUTH_SECRET ?? "";
+  const h = await headers();
+  const origem = segredo ? impressaoAnonima(segredo, "envio", [horaUtc(new Date()), ipDaRequisicao(h)]) : null;
+  const lim = await pool().query<{ total: number; meus: number }>(
+    `select count(*)::int as total, count(*) filter (where origem = $1)::int as meus
+       from envios_publico where criado_em > now() - interval '1 hour'`,
+    [origem],
   );
-  if (lim.rows[0].n >= 30) redirect("/participe?erro=2");
+  const l = lim.rows[0]!;
+  if (l.meus >= POR_PESSOA_HORA || l.total >= TOTAL_HORA) redirect("/participe?erro=2");
   await pool().query(
-    "insert into envios_publico (pauta, contato, consentimento) values ($1,$2,true)",
-    [p.data.pauta, p.data.contato ?? null],
+    "insert into envios_publico (pauta, contato, consentimento, origem) values ($1,$2,true,$3)",
+    [p.data.pauta, p.data.contato ?? null, origem],
   );
   redirect("/participe?ok=1");
 }
