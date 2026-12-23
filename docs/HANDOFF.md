@@ -1,4 +1,4 @@
-# Handoff — estado em 22/12/2026
+# Handoff — estado em 23/12/2026
 
 ## Onde está tudo
 - Código: github.com/digitalrex2-netizen/bahia-web-tv (branch `main`, público). Produção de teste: https://teste.bahiawebtv.com.br
@@ -17,8 +17,10 @@ Painel (login + 2FA, matérias com fluxo e auditoria, equipe/convites, envios do
 
 22/12 (3ª rodada): foto de capa nas matérias com Vercel Blob (store `bahia-web-tv-fotos`, `store_9mySpFOBOupwIN3d`, gru1, público; autorizado pelo responsável). Envio pelo painel da matéria; `db/005_fotos.sql` aplicada. 31 testes. Envio real testado pelo responsável em 22/12 (foto na matéria da fábrica de cimento): aparece na matéria e no cartão da capa.
 
+23/12: cache do site público (`src/lib/publico.ts`, etiqueta `publico`, 5 min; painel renova com `updateTag`), "Mais lidas" na capa (leituras em `visitas`, chave `m:<slug>`) e manchete fixada pelo editor (`materias.destaque`, `db/006_destaque.sql`, aplicada). 35 testes.
+
 ## Próximo passo técnico sugerido
-Roteiro A: e2e com Playwright na CI. Roteiro B: tags, mais lidas, páginas de autor. Roteiro C: Lighthouse ≥95.
+Roteiro A: e2e com Playwright na CI. Roteiro B: painel com pré-visualização e contagem de palavras, tags, mais lidas, páginas de autor. Roteiro C: Lighthouse ≥95.
 
 ## Pendências do responsável (peça-as com objetividade; não bloqueie o resto)
 1. Arquivar a matéria de teste do Ancelotti e decidir rascunhos no painel.
