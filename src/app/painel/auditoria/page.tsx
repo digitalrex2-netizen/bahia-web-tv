@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 const nomes: Record<string, string> = {
   criar_rascunho: "criou rascunho", editar: "editou", foto_capa: "trocou a foto de capa", foto_capa_removida: "tirou a foto de capa",
   manchete_fixada: "fixou como manchete", manchete_solta: "soltou da manchete", convidar: "convidou alguém para a equipe",
-  reativar: "reativou alguém da equipe", desativar: "desativou alguém da equipe",
+  reativar: "reativou alguém da equipe", entrou: "entrou no painel", desativar: "desativou alguém da equipe",
 };
 
 function descrever(acao: string): string {
@@ -45,7 +45,7 @@ export default async function Auditoria({ searchParams }: { searchParams: Promis
                 <strong>{a.nome ?? "?"}</strong> {descrever(a.acao)}{" "}
                 {a.entidade === "materia" && a.entidade_id
                   ? <a href={`/painel/materias/${a.entidade_id}`}>{a.titulo ?? "matéria"}</a>
-                  : <span>{a.entidade}</span>}
+                  : a.entidade === "sessao" ? null : <span>{a.entidade}</span>}
               </span>
               <time className="meta" dateTime={a.criada_em.toISOString()}>
                 {a.criada_em.toLocaleString("pt-BR", { timeZone: "America/Bahia", dateStyle: "short", timeStyle: "short" })}

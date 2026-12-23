@@ -38,6 +38,19 @@ export const auth = betterAuth({
   },
   plugins: [twoFactor({ issuer: "Bahia Web TV" }), nextCookies()],
   databaseHooks: {
+    // Cada entrada no painel fica na auditoria (sem IP). Falha aqui nunca impede o login.
+    session: {
+      create: {
+        after: async (sessao) => {
+          await pool().query(
+            `insert into auditoria (usuario_id, acao, entidade, entidade_id)
+             select p.id, 'entrou', 'sessao', null from public."user" u join perfis p on lower(p.email) = lower(u.email)
+              where u.id = $1`,
+            [sessao.userId],
+          ).catch(() => {});
+        },
+      },
+    },
     user: {
       create: {
         before: async (user) => {

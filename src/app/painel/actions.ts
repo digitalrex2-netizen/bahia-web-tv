@@ -13,6 +13,7 @@ import { esquemaFoto, validarArquivoFoto } from "@/lib/foto-regras";
 import { definirCapa, tirarCapa } from "@/lib/fotos";
 import { definirTags } from "@/lib/tags";
 import { normalizarTags } from "@/lib/texto";
+import { urlComErro } from "@/lib/mensagem";
 
 function lerForm(f: FormData) {
   const vazio = (v: FormDataEntryValue | null) => (v === null || v === "" ? null : v);
@@ -46,7 +47,7 @@ export async function criarMateria(f: FormData) {
   const u = await exigirUsuario();
   if (!pode(u.papel, "criar_rascunho")) redirect("/painel");
   const d = lerForm(f);
-  if (!d.success) redirect("/painel/materias/nova?erro=" + encodeURIComponent(d.error.issues[0]?.message ?? "Dados inválidos"));
+  if (!d.success) redirect(urlComErro("/painel/materias/nova", d.error.issues[0]?.message ?? "Dados inválidos"));
   const v = d.data;
   const r = await pool().query<{ id: string }>(
     `insert into materias (titulo, slug, texto, fontes, teve_ia, autor_id, editoria_id, territorio_id)
@@ -64,13 +65,13 @@ export async function salvarMateria(id: string, f: FormData) {
   const m = await obterPorId(id);
   if (!m) redirect("/painel");
   const ok = podeEditar(m.situacao, { papel: u.papel, ehAutor: m.autor_id === u.id });
-  if (!ok.ok) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(ok.motivo)}`);
+  if (!ok.ok) redirect(urlComErro(`/painel/materias/${id}`, ok.motivo));
   const d = lerForm(f);
-  if (!d.success) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(d.error.issues[0]?.message ?? "Dados inválidos")}`);
+  if (!d.success) redirect(urlComErro(`/painel/materias/${id}`, d.error.issues[0]?.message ?? "Dados inválidos"));
   const v = d.data;
   // Trava otimista: só grava se ninguém salvou depois que o formulário foi aberto.
   const versao = versaoValida(f.get("versao"));
-  if (!versao) redirect(`/painel/materias/${id}?erro=${encodeURIComponent("Recarregue a página e tente de novo.")}`);
+  if (!versao) redirect(urlComErro(`/painel/materias/${id}`, "Recarregue a página e tente de novo."));
   const c = await pool().connect();
   let gravou = false;
   try {
@@ -96,7 +97,7 @@ export async function salvarMateria(id: string, f: FormData) {
   } finally {
     c.release();
   }
-  if (!gravou) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(CONFLITO)}`);
+  if (!gravou) redirect(urlComErro(`/painel/materias/${id}`, CONFLITO));
   await auditar(u.id, "editar", id);
   redirect(`/painel/materias/${id}?ok=salvo`);
 }
@@ -111,7 +112,7 @@ export async function mudarSituacao(id: string, para: Situacao) {
     ehAutor: m.autor_id === u.id,
     fontes: m.fontes.length,
   });
-  if (!r.ok) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(r.motivo)}`);
+  if (!r.ok) redirect(urlComErro(`/painel/materias/${id}`, r.motivo));
   // Só muda se a situação ainda for a que foi conferida (evita corrida entre duas pessoas).
   const r2 = para === "publicada"
     ? await pool().query(
@@ -122,7 +123,7 @@ export async function mudarSituacao(id: string, para: Situacao) {
       "update materias set situacao=$2::situacao_materia, destaque=false, aprovada_por=case when $2::text in ('rascunho','em_revisao') then null else aprovada_por end, publicada_em=case when $2::text in ('rascunho','em_revisao') then null else publicada_em end, atualizada_em=now() where id=$1 and situacao=$3::situacao_materia",
       [id, para, m.situacao],
     );
-  if (r2.rowCount !== 1) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(CONFLITO)}`);
+  if (r2.rowCount !== 1) redirect(urlComErro(`/painel/materias/${id}`, CONFLITO));
   await auditar(u.id, `situacao:${para}`, id);
   redirect(`/painel/materias/${id}?ok=${para}`);
 }
@@ -132,7 +133,7 @@ async function exigirEdicao(id: string) {
   const m = await obterPorId(id);
   if (!m) redirect("/painel");
   const ok = podeEditar(m.situacao, { papel: u.papel, ehAutor: m.autor_id === u.id });
-  if (!ok.ok) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(ok.motivo)}`);
+  if (!ok.ok) redirect(urlComErro(`/painel/materias/${id}`, ok.motivo));
   return u;
 }
 
@@ -140,7 +141,7 @@ export async function salvarFoto(id: string, f: FormData) {
   const u = await exigirEdicao(id);
   const arq = f.get("foto");
   const v = validarArquivoFoto(arq instanceof File ? arq : null);
-  if (!v.ok) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(v.motivo)}`);
+  if (!v.ok) redirect(urlComErro(`/painel/materias/${id}`, v.motivo));
   const d = esquemaFoto.safeParse({
     legenda: String(f.get("legenda") ?? ""),
     credito: String(f.get("credito") ?? ""),
@@ -149,7 +150,7 @@ export async function salvarFoto(id: string, f: FormData) {
     altura: f.get("altura"),
     autorizacao: f.get("autorizacao") === "on",
   });
-  if (!d.success) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(d.error.issues[0]?.message ?? "Dados da foto inválidos")}`);
+  if (!d.success) redirect(urlComErro(`/painel/materias/${id}`, d.error.issues[0]?.message ?? "Dados da foto inválidos"));
   const arquivo = arq as File;
   const blob = await put(`materias/${id}/${randomUUID()}.${v.ext}`, arquivo, {
     access: "public",
@@ -172,10 +173,10 @@ export async function removerFoto(id: string) {
 // Fixa (ou solta) a manchete da capa. Só editor/administrador, só matéria publicada; uma por vez.
 export async function fixarManchete(id: string, fixar: boolean) {
   const u = await exigirUsuario();
-  if (!pode(u.papel, "publicar")) redirect(`/painel/materias/${id}?erro=${encodeURIComponent("Só editor ou administrador fixa a manchete.")}`);
+  if (!pode(u.papel, "publicar")) redirect(urlComErro(`/painel/materias/${id}`, "Só editor ou administrador fixa a manchete."));
   const m = await obterPorId(id);
   if (!m) redirect("/painel");
-  if (m.situacao !== "publicada") redirect(`/painel/materias/${id}?erro=${encodeURIComponent("Só matéria publicada vira manchete.")}`);
+  if (m.situacao !== "publicada") redirect(urlComErro(`/painel/materias/${id}`, "Só matéria publicada vira manchete."));
   const c = await pool().connect();
   try {
     await c.query("begin");

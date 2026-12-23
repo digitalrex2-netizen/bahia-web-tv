@@ -197,3 +197,16 @@ export async function listarPublicadasPorTag(slug: string): Promise<Materia[]> {
   );
   return r.rows;
 }
+
+export type Revisao = { id: string; titulo: string; texto: string; criada_em: Date; autor_nome: string | null };
+
+// Versões anteriores (cada "Salvar" guarda a versão de antes). Só leitura no painel.
+export async function listarRevisoes(materiaId: string, limite = 10): Promise<Revisao[]> {
+  const r = await pool().query<Revisao>(
+    `select r.id, r.titulo, r.texto, r.criada_em, p.nome as autor_nome
+       from revisoes r left join perfis p on p.id = r.autor_id
+      where r.materia_id = $1 order by r.criada_em desc limit $2`,
+    [materiaId, limite],
+  );
+  return r.rows;
+}

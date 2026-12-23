@@ -26,6 +26,8 @@ Painel (login + 2FA, matérias com fluxo e auditoria, equipe/convites, envios do
 
 23/12 (4ª): limite de envios por pessoa no Participe (`db/009`, aplicada), sessão de 2 dias com cookies `bwt` (todos entram de novo uma vez), Actions fixadas por SHA, workflow `conferir-no-ar` (`scripts/conferir-no-ar.mjs`). 44 testes.
 
+23/12 (5ª): erros do painel assinados, entradas na auditoria, histórico de versões na matéria, teste anti-segredos, SECURITY.md e security.txt. 47 testes.
+
 ## Próximo passo técnico sugerido
 Roteiro A: e2e com Playwright na CI. Roteiro B: mais lidas, páginas de autor. Roteiro C: Lighthouse ≥95.
 

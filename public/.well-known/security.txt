@@ -1,0 +1,4 @@
+Contact: https://teste.bahiawebtv.com.br/participe
+Expires: 2027-12-31T23:59:00.000Z
+Preferred-Languages: pt, en
+Policy: https://github.com/digitalrex2-netizen/bahia-web-tv/blob/main/SECURITY.md
