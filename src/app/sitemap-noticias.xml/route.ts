@@ -1,5 +1,5 @@
 import { sitemapNoticiasXml } from "@/lib/feeds";
-import { todasPublicadasParaIndice } from "@/lib/materias";
+import { todasPublicadasParaIndice } from "@/lib/publico";
 import { urlBase } from "@/lib/seo";
 
 // Sitemap do Google Notícias (últimas 48 h). No lançamento, citar em robots.ts e no Search Console.

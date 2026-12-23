@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import { exigirUsuario } from "@/lib/sessao";
 import { listarOpcoes, obterPorId } from "@/lib/materias";
 import { podeEditar, podeMudar, type Situacao } from "@/lib/fluxo";
-import { mudarSituacao, removerFoto, salvarFoto, salvarMateria } from "../../actions";
+import { fixarManchete, mudarSituacao, removerFoto, salvarFoto, salvarMateria } from "../../actions";
+import { pode } from "@/lib/papeis";
 import { obterCapa } from "@/lib/fotos";
 import { FotoCapa } from "../foto";
 import { Formulario } from "../formulario";
@@ -11,6 +12,10 @@ export const dynamic = "force-dynamic";
 
 const rotulos: Record<Situacao, string> = {
   rascunho: "Rascunho", em_revisao: "Em revisão", aprovada: "Aprovada", publicada: "Publicada", arquivada: "Arquivada",
+};
+const avisos: Record<string, string> = {
+  salvo: "alterações salvas", foto: "foto de capa salva", foto_removida: "foto de capa tirada",
+  manchete: "matéria fixada como manchete da capa", manchete_solta: "matéria solta da manchete",
 };
 const botoes: { para: Situacao; texto: string }[] = [
   { para: "em_revisao", texto: "Enviar para revisão" },
@@ -38,7 +43,7 @@ export default async function Materia({
       <p><a href="/painel">← Painel</a></p>
       <h1>{m.titulo}</h1>
       <p>Situação: <strong>{rotulos[m.situacao]}</strong> · Autor: {m.autor_nome}</p>
-      {ok && <p>Feito: {rotulos[ok as Situacao] ?? ok}.</p>}
+      {ok && <p role="status">Feito: {rotulos[ok as Situacao] ?? avisos[ok] ?? ok}.</p>}
       {erro && <p role="alert">{erro}</p>}
       {edita.ok ? (
         <Formulario acao={salvarMateria.bind(null, id)} materia={m} editorias={o.editorias} territorios={o.territorios} rotulo="Salvar alterações" />
@@ -55,7 +60,12 @@ export default async function Materia({
             </form>
           ))}
       </div>
-      {m.situacao === "publicada" && <p><a href={`/noticias/${m.slug}`}>Ver página pública</a></p>}
+      {m.situacao === "publicada" && pode(u.papel, "publicar") && (
+        <form action={fixarManchete.bind(null, id, !m.destaque)} style={{ marginTop: 8 }}>
+          <button type="submit">{m.destaque ? "Soltar da manchete" : "Fixar como manchete da capa"}</button>
+        </form>
+      )}
+      {m.situacao === "publicada" && <p><a href={`/noticias/${m.slug}`}>Ver página pública</a>{m.destaque ? " · é a manchete da capa" : ""}</p>}
     </>
   );
 }

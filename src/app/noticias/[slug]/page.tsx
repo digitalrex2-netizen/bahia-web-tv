@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { listarRelacionadas, obterPublicada, secoesDaMateria } from "@/lib/materias";
-import { obterCapa } from "@/lib/fotos";
+import { listarRelacionadas, obterPublicada, secoesDaMateria } from "@/lib/publico";
+import { obterCapa } from "@/lib/publico";
 import { jsonLdSeguro, noticiaJsonLd, resumo, urlBase } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {

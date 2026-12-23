@@ -1,6 +1,6 @@
 import { urlBase } from "@/lib/seo";
 import { rssXml } from "@/lib/feeds";
-import { todasPublicadasParaIndice } from "@/lib/materias";
+import { todasPublicadasParaIndice } from "@/lib/publico";
 
 export const dynamic = "force-dynamic";
 

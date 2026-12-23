@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ListaMaterias } from "./_ui/listas";
-import { listarPorSecao, obterSecao, type Secao } from "@/lib/materias";
+import { listarPorSecao, obterSecao, type Secao } from "@/lib/publico";
 
 export async function PaginaSecao({ tipo, slug }: { tipo: Secao["tipo"]; slug: string }) {
   const s = await obterSecao(tipo, slug);

@@ -1,6 +1,6 @@
 import { urlBase } from "@/lib/seo";
 import type { MetadataRoute } from "next";
-import { todasPublicadasParaIndice, listarSecoes } from "@/lib/materias";
+import { todasPublicadasParaIndice, listarSecoes } from "@/lib/publico";
 
 export const dynamic = "force-dynamic";
 const BASE = urlBase();

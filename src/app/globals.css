@@ -123,3 +123,10 @@ button:hover, .botao:hover { background: var(--vermelho); color: #fff; }
   .manchete.com-foto { grid-template-columns: 1.2fr 1fr; align-items: center; }
   .manchete.com-foto .manchete-foto { grid-row: 1 / span 4; grid-column: 2; }
 }
+
+/* Mais lidas */
+.mais-lidas ol { counter-reset: n; list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.mais-lidas li { counter-increment: n; display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--borda); }
+.mais-lidas li::before { content: counter(n); font-size: 1.6rem; font-weight: 800; color: var(--vermelho); min-width: 1.4em; }
+.mais-lidas a { font-weight: 600; text-decoration: none; color: var(--texto); }
+.mais-lidas a:hover { color: var(--vermelho); }

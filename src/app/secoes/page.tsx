@@ -1,4 +1,4 @@
-import { listarSecoes } from "@/lib/materias";
+import { listarSecoes } from "@/lib/publico";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Seções | Bahia Web TV" };

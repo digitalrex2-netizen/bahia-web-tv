@@ -1,5 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
+import { updateTag } from "next/cache";
+import { TAG_PUBLICO } from "@/lib/publico";
 import { pool } from "@/lib/db";
 import { exigirUsuario } from "@/lib/sessao";
 import { pode } from "@/lib/papeis";
@@ -22,7 +24,9 @@ function lerForm(f: FormData) {
   });
 }
 
+// Toda mudança de matéria renova o cache do site público.
 async function auditar(usuarioId: string, acao: string, id: string) {
+  updateTag(TAG_PUBLICO);
   await pool().query(
     "insert into auditoria (usuario_id, acao, entidade, entidade_id) values ($1, $2, 'materia', $3)",
     [usuarioId, acao, id],
@@ -94,7 +98,7 @@ export async function mudarSituacao(id: string, para: Situacao) {
     );
   } else {
     await pool().query(
-      "update materias set situacao=$2::situacao_materia, aprovada_por=case when $2::text in ('rascunho','em_revisao') then null else aprovada_por end, publicada_em=case when $2::text in ('rascunho','em_revisao') then null else publicada_em end, atualizada_em=now() where id=$1",
+      "update materias set situacao=$2::situacao_materia, destaque=false, aprovada_por=case when $2::text in ('rascunho','em_revisao') then null else aprovada_por end, publicada_em=case when $2::text in ('rascunho','em_revisao') then null else publicada_em end, atualizada_em=now() where id=$1",
       [id, para],
     );
   }
@@ -142,4 +146,27 @@ export async function removerFoto(id: string) {
   await tirarCapa(id);
   await auditar(u.id, "foto_capa_removida", id);
   redirect(`/painel/materias/${id}?ok=foto_removida`);
+}
+
+// Fixa (ou solta) a manchete da capa. Só editor/administrador, só matéria publicada; uma por vez.
+export async function fixarManchete(id: string, fixar: boolean) {
+  const u = await exigirUsuario();
+  if (!pode(u.papel, "publicar")) redirect(`/painel/materias/${id}?erro=${encodeURIComponent("Só editor ou administrador fixa a manchete.")}`);
+  const m = await obterPorId(id);
+  if (!m) redirect("/painel");
+  if (m.situacao !== "publicada") redirect(`/painel/materias/${id}?erro=${encodeURIComponent("Só matéria publicada vira manchete.")}`);
+  const c = await pool().connect();
+  try {
+    await c.query("begin");
+    await c.query("update materias set destaque = false where destaque");
+    if (fixar) await c.query("update materias set destaque = true where id = $1 and situacao = 'publicada'", [id]);
+    await c.query("commit");
+  } catch (e) {
+    await c.query("rollback");
+    throw e;
+  } finally {
+    c.release();
+  }
+  await auditar(u.id, fixar ? "manchete_fixada" : "manchete_solta", id);
+  redirect(`/painel/materias/${id}?ok=${fixar ? "manchete" : "manchete_solta"}`);
 }

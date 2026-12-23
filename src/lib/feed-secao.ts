@@ -1,5 +1,5 @@
 import { rssXml } from "./feeds.ts";
-import { listarPorSecao, obterSecao, type Secao } from "./materias";
+import { listarPorSecao, obterSecao, type Secao } from "./publico";
 import { urlBase } from "./seo.ts";
 
 export async function respostaFeedSecao(tipo: Secao["tipo"], slug: string): Promise<Response> {

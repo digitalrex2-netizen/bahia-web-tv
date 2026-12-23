@@ -20,10 +20,11 @@ export type Materia = {
   atualizada_em: Date;
   capa_url: string | null;
   capa_alt: string | null;
+  destaque: boolean;
 };
 
 const colunas = `m.id, m.titulo, m.slug, m.texto, m.situacao, m.fontes, m.teve_ia, m.autor_id,
-  p.nome as autor_nome, m.editoria_id, m.territorio_id, m.publicada_em, m.atualizada_em,
+  p.nome as autor_nome, m.editoria_id, m.territorio_id, m.publicada_em, m.atualizada_em, m.destaque,
   (select f.url from midias f where f.materia_id = m.id and f.capa) as capa_url,
   (select f.texto_alternativo from midias f where f.materia_id = m.id and f.capa) as capa_alt`;
 const juncao = "from materias m join perfis p on p.id = m.autor_id";
@@ -67,7 +68,7 @@ export async function obterPorId(id: string): Promise<Materia | null> {
 
 export async function listarPublicadas(): Promise<Materia[]> {
   const r = await pool().query<Materia>(
-    `select ${colunas} ${juncao} where m.situacao = 'publicada' order by m.publicada_em desc limit 50`,
+    `select ${colunas} ${juncao} where m.situacao = 'publicada' order by m.destaque desc, m.publicada_em desc limit 50`,
   );
   return r.rows;
 }
@@ -174,4 +175,15 @@ export async function listarPublicadasPaginado(pagina: number): Promise<{ itens:
     pool().query<{ n: string }>("select count(*) as n from materias where situacao = 'publicada'"),
   ]);
   return { itens: r.rows, total: Number(c.rows[0]?.n ?? 0) };
+}
+
+// Mais lidas: leituras contadas em visitas ('m:<slug>'), só matérias publicadas.
+export async function maisLidas(limite = 5): Promise<(Pick<Materia, "id" | "slug" | "titulo" | "publicada_em"> & { leituras: number })[]> {
+  const r = await pool().query(
+    `select m.id, m.slug, m.titulo, m.publicada_em, v.total::int as leituras
+       from visitas v join materias m on v.pagina = 'm:' || m.slug
+      where m.situacao = 'publicada' order by v.total desc, m.publicada_em desc limit $1`,
+    [limite],
+  );
+  return r.rows;
 }

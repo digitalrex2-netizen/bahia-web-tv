@@ -1,5 +1,5 @@
 import { ListaMaterias } from "../_ui/listas";
-import { listarPublicadasPaginado, normalizarPagina, POR_PAGINA } from "@/lib/materias";
+import { listarPublicadasPaginado, normalizarPagina, POR_PAGINA } from "@/lib/publico";
 
 export const dynamic = "force-dynamic";
 
