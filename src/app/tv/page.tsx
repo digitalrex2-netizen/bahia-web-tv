@@ -10,6 +10,7 @@ export default function Tv() {
   return (
     <>
       <h1>Web TV</h1>
+      <p><a className="botao" href={CANAL_URL} rel="noopener noreferrer">▶ Assistir no YouTube</a></p>
       {id ? (
         <>
           <h2>Ao vivo</h2>

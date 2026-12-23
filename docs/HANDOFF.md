@@ -19,8 +19,11 @@ Painel (login + 2FA, matérias com fluxo e auditoria, equipe/convites, envios do
 
 23/12: cache do site público (`src/lib/publico.ts`, etiqueta `publico`, 5 min; painel renova com `updateTag`), "Mais lidas" na capa (leituras em `visitas`, chave `m:<slug>`) e manchete fixada pelo editor (`materias.destaque`, `db/006_destaque.sql`, aplicada). 35 testes.
 
+23/12 (2ª): editor do painel com contagem, checagem editorial e pré-visualização (`src/lib/texto.ts`); tags (`db/007_tags.sql`, aplicada; `/tag/<slug>`); tempo de leitura na matéria; botão "Assistir no YouTube" na Web TV. 39 testes. Tags não testadas com login real.
+- Web TV: o YouTube mostra "a reprodução em outros sites foi desativada pelo proprietário" nos vídeos do canal. **Responsável precisa permitir incorporação** no YouTube Studio (padrão de envio e em cada vídeo). Ao vivo só aparece quando houver transmissão.
+
 ## Próximo passo técnico sugerido
-Roteiro A: e2e com Playwright na CI. Roteiro B: painel com pré-visualização e contagem de palavras, tags, mais lidas, páginas de autor. Roteiro C: Lighthouse ≥95.
+Roteiro A: e2e com Playwright na CI. Roteiro B: mais lidas, páginas de autor. Roteiro C: Lighthouse ≥95.
 
 ## Pendências do responsável (peça-as com objetividade; não bloqueie o resto)
 1. Arquivar a matéria de teste do Ancelotti e decidir rascunhos no painel.
