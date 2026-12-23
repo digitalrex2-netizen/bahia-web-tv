@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { listarRelacionadas, obterPublicada, secoesDaMateria } from "@/lib/publico";
-import { obterCapa } from "@/lib/publico";
+import { obterCapa, tagsDaMateria } from "@/lib/publico";
+import { minutosDeLeitura } from "@/lib/texto";
 import { jsonLdSeguro, noticiaJsonLd, resumo, urlBase } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -28,7 +29,7 @@ export default async function Noticia({ params }: { params: Promise<{ slug: stri
   const { slug } = await params;
   const m = await obterPublicada(slug);
   if (!m) notFound();
-  const [sec, relacionadas, capa] = await Promise.all([secoesDaMateria(m), listarRelacionadas(m), obterCapa(m.id)]);
+  const [sec, relacionadas, capa, tags] = await Promise.all([secoesDaMateria(m), listarRelacionadas(m), obterCapa(m.id), tagsDaMateria(m.id)]);
   return (
     <article className="leitura">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSeguro(noticiaJsonLd(m, sec, urlBase(), capa?.url)) }} />
@@ -40,7 +41,7 @@ export default async function Noticia({ params }: { params: Promise<{ slug: stri
       </p>
       <h1>{m.titulo}</h1>
       <p className="meta">
-        Por <strong>{m.autor_nome}</strong> · <time dateTime={m.publicada_em?.toISOString()}>{m.publicada_em?.toLocaleDateString("pt-BR", { timeZone: "America/Bahia" })}</time>
+        Por <strong>{m.autor_nome}</strong> · <time dateTime={m.publicada_em?.toISOString()}>{m.publicada_em?.toLocaleDateString("pt-BR", { timeZone: "America/Bahia" })}</time> · {minutosDeLeitura(m.texto)} min de leitura
         {m.teve_ia ? <> · <span className="selo-ia">Com apoio de inteligência artificial e revisão humana</span></> : null}
       </p>
       {capa && (
@@ -52,6 +53,11 @@ export default async function Noticia({ params }: { params: Promise<{ slug: stri
         </figure>
       )}
       <div className="corpo">{m.texto.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>
+      {tags.length > 0 && (
+        <ul className="chips" aria-label="Tags">
+          {tags.map((t) => <li key={t.slug}><a href={`/tag/${t.slug}`}>#{t.nome}</a></li>)}
+        </ul>
+      )}
       <h2>Fontes</h2>
       <ul className="fontes">
         {m.fontes.map((f) => <li key={f}><a href={f} rel="noopener noreferrer nofollow">{f}</a></li>)}

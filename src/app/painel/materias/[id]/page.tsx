@@ -5,6 +5,7 @@ import { podeEditar, podeMudar, type Situacao } from "@/lib/fluxo";
 import { fixarManchete, mudarSituacao, removerFoto, salvarFoto, salvarMateria } from "../../actions";
 import { pode } from "@/lib/papeis";
 import { obterCapa } from "@/lib/fotos";
+import { tagsDaMateria } from "@/lib/tags";
 import { FotoCapa } from "../foto";
 import { Formulario } from "../formulario";
 
@@ -37,7 +38,7 @@ export default async function Materia({
   const edita = podeEditar(m.situacao, ctx);
   const visivel = edita.ok || ehAutor;
   if (!visivel) notFound();
-  const [o, capa] = await Promise.all([listarOpcoes(), obterCapa(id)]);
+  const [o, capa, tags] = await Promise.all([listarOpcoes(), obterCapa(id), tagsDaMateria(id)]);
   return (
     <>
       <p><a href="/painel">← Painel</a></p>
@@ -46,7 +47,7 @@ export default async function Materia({
       {ok && <p role="status">Feito: {rotulos[ok as Situacao] ?? avisos[ok] ?? ok}.</p>}
       {erro && <p role="alert">{erro}</p>}
       {edita.ok ? (
-        <Formulario acao={salvarMateria.bind(null, id)} materia={m} editorias={o.editorias} territorios={o.territorios} rotulo="Salvar alterações" />
+        <Formulario acao={salvarMateria.bind(null, id)} materia={m} tags={tags.map((t) => t.nome)} editorias={o.editorias} territorios={o.territorios} rotulo="Salvar alterações" />
       ) : (
         <p>Esta matéria não pode mais ser editada por você.</p>
       )}

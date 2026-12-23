@@ -187,3 +187,13 @@ export async function maisLidas(limite = 5): Promise<(Pick<Materia, "id" | "slug
   );
   return r.rows;
 }
+
+export async function listarPublicadasPorTag(slug: string): Promise<Materia[]> {
+  const r = await pool().query<Materia>(
+    `select ${colunas} ${juncao}
+      join materias_tags mt on mt.materia_id = m.id join tags t on t.id = mt.tag_id
+      where t.slug = $1 and m.situacao = 'publicada' order by m.publicada_em desc limit 50`,
+    [slug],
+  );
+  return r.rows;
+}

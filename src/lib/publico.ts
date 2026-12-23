@@ -5,6 +5,7 @@ import { unstable_cache } from "next/cache";
 import * as M from "./materias";
 import { obterCapa as obterCapaBanco } from "./fotos";
 import { reviverDatas } from "./datas.ts";
+import { obterTag as obterTagBanco, tagsDaMateria as tagsBanco } from "./tags";
 
 export const TAG_PUBLICO = "publico";
 const opcoes = { tags: [TAG_PUBLICO], revalidate: 300 };
@@ -30,4 +31,7 @@ export const todasPublicadasParaIndice = emCache("todasPublicadasParaIndice", M.
 export const obterCapa = emCache("obterCapa", obterCapaBanco);
 // Mais lidas muda com as visitas: renova a cada 5 min (ou ao mexer no painel).
 export const maisLidas = emCache("maisLidas", M.maisLidas);
+export const tagsDaMateria = emCache("tagsDaMateria", tagsBanco);
+export const obterTag = emCache("obterTag", obterTagBanco);
+export const listarPublicadasPorTag = emCache("listarPublicadasPorTag", M.listarPublicadasPorTag);
 export { normalizarPagina, POR_PAGINA, buscarPublicadas, type Secao, type Materia } from "./materias";

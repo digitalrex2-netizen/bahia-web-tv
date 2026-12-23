@@ -130,3 +130,4 @@ button:hover, .botao:hover { background: var(--vermelho); color: #fff; }
 .mais-lidas li::before { content: counter(n); font-size: 1.6rem; font-weight: 800; color: var(--vermelho); min-width: 1.4em; }
 .mais-lidas a { font-weight: 600; text-decoration: none; color: var(--texto); }
 .mais-lidas a:hover { color: var(--vermelho); }
+.chip { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--superficie); border: 1px solid var(--borda); font-weight: 600; }

@@ -11,6 +11,8 @@ import { put } from "@vercel/blob";
 import { criarSlug, esquemaMateria, obterPorId } from "@/lib/materias";
 import { esquemaFoto, validarArquivoFoto } from "@/lib/foto-regras";
 import { definirCapa, tirarCapa } from "@/lib/fotos";
+import { definirTags } from "@/lib/tags";
+import { normalizarTags } from "@/lib/texto";
 
 function lerForm(f: FormData) {
   const vazio = (v: FormDataEntryValue | null) => (v === null || v === "" ? null : v);
@@ -45,6 +47,7 @@ export async function criarMateria(f: FormData) {
     [v.titulo, criarSlug(v.titulo), v.texto, JSON.stringify(v.fontes), v.teve_ia, u.id, v.editoria_id, v.territorio_id],
   );
   const id = r.rows[0]!.id;
+  await definirTags(pool(), id, normalizarTags(String(f.get("tags") ?? "")));
   await auditar(u.id, "criar_rascunho", id);
   redirect(`/painel/materias/${id}`);
 }
@@ -69,6 +72,7 @@ export async function salvarMateria(id: string, f: FormData) {
       `update materias set titulo=$2, texto=$3, fontes=$4::jsonb, teve_ia=$5, editoria_id=$6, territorio_id=$7, atualizada_em=now() where id=$1`,
       [id, v.titulo, v.texto, JSON.stringify(v.fontes), v.teve_ia, v.editoria_id, v.territorio_id],
     );
+    await definirTags(c, id, normalizarTags(String(f.get("tags") ?? "")));
     await c.query("commit");
   } catch (e) {
     await c.query("rollback");
