@@ -10,3 +10,4 @@ export function slugDaPagina(caminho: string): string | null {
   const m = /^\/noticias\/([a-z0-9-]+)\/?$/.exec(caminho);
   return m ? m[1]! : null;
 }
+

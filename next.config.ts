@@ -31,7 +31,14 @@ const config: NextConfig = {
         { key: "Content-Security-Policy", value: csp },
         { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
         { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+        // Só HTTPS por 2 anos neste endereço (sem includeSubDomains, para não afetar outros subdomínios).
+        { key: "Strict-Transport-Security", value: "max-age=63072000" },
       ],
+    },
+    {
+      // Painel e login nunca ficam em cache compartilhado.
+      source: "/(painel|login)(.*)",
+      headers: [{ key: "Cache-Control", value: "private, no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }],
     },
   ],
 };

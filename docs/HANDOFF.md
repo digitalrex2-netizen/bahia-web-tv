@@ -22,6 +22,8 @@ Painel (login + 2FA, matérias com fluxo e auditoria, equipe/convites, envios do
 23/12 (2ª): editor do painel com contagem, checagem editorial e pré-visualização (`src/lib/texto.ts`); tags (`db/007_tags.sql`, aplicada; `/tag/<slug>`); tempo de leitura na matéria; botão "Assistir no YouTube" na Web TV. 39 testes. Tags não testadas com login real.
 - Web TV: o YouTube mostra "a reprodução em outros sites foi desativada pelo proprietário" nos vídeos do canal. **Responsável precisa permitir incorporação** no YouTube Studio (padrão de envio e em cada vídeo). Ao vivo só aparece quando houver transmissão.
 
+23/12 (3ª): segurança e estrutura (ver DECISOES). Migração `db/008_seguranca_estrutura.sql` aplicada no Neon; daqui em diante use `DATABASE_URL=... npm run migrar` (ou `migrar:ver`). Auditoria em `/painel/auditoria`. Saúde em `/api/saude`. 43 testes. Trava de edição e página de auditoria não testadas com login real.
+
 ## Próximo passo técnico sugerido
 Roteiro A: e2e com Playwright na CI. Roteiro B: mais lidas, páginas de autor. Roteiro C: Lighthouse ≥95.
 

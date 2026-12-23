@@ -37,6 +37,7 @@ export function Formulario(props: {
 
   return (
     <form action={props.acao} style={{ display: "grid", gap: 12 }}>
+      {m && <input type="hidden" name="versao" value={new Date(m.atualizada_em).toISOString()} />}
       <label style={campo}>Título <small className="meta">{titulo.trim().length}/110</small>
         <input name="titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} required minLength={5} maxLength={200} />
       </label>

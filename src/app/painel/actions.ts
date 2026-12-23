@@ -26,6 +26,13 @@ function lerForm(f: FormData) {
   });
 }
 
+const CONFLITO = "Outra pessoa mudou esta matéria enquanto você editava. Nada foi gravado; copie seu texto, recarregue a página e aplique de novo.";
+
+function versaoValida(v: FormDataEntryValue | null): string | null {
+  const t = typeof v === "string" ? v : "";
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(t) && !Number.isNaN(Date.parse(t)) ? t : null;
+}
+
 // Toda mudança de matéria renova o cache do site público.
 async function auditar(usuarioId: string, acao: string, id: string) {
   updateTag(TAG_PUBLICO);
@@ -61,25 +68,35 @@ export async function salvarMateria(id: string, f: FormData) {
   const d = lerForm(f);
   if (!d.success) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(d.error.issues[0]?.message ?? "Dados inválidos")}`);
   const v = d.data;
+  // Trava otimista: só grava se ninguém salvou depois que o formulário foi aberto.
+  const versao = versaoValida(f.get("versao"));
+  if (!versao) redirect(`/painel/materias/${id}?erro=${encodeURIComponent("Recarregue a página e tente de novo.")}`);
   const c = await pool().connect();
+  let gravou = false;
   try {
     await c.query("begin");
-    await c.query(
-      "insert into revisoes (materia_id, autor_id, titulo, texto) values ($1,$2,$3,$4)",
-      [id, u.id, m.titulo, m.texto],
+    const r = await c.query(
+      `update materias set titulo=$2, texto=$3, fontes=$4::jsonb, teve_ia=$5, editoria_id=$6, territorio_id=$7, atualizada_em=now()
+        where id=$1 and situacao=$9::situacao_materia and date_trunc('milliseconds', atualizada_em) = $8::timestamptz
+        returning id`,
+      [id, v.titulo, v.texto, JSON.stringify(v.fontes), v.teve_ia, v.editoria_id, v.territorio_id, versao, m.situacao],
     );
-    await c.query(
-      `update materias set titulo=$2, texto=$3, fontes=$4::jsonb, teve_ia=$5, editoria_id=$6, territorio_id=$7, atualizada_em=now() where id=$1`,
-      [id, v.titulo, v.texto, JSON.stringify(v.fontes), v.teve_ia, v.editoria_id, v.territorio_id],
-    );
-    await definirTags(c, id, normalizarTags(String(f.get("tags") ?? "")));
-    await c.query("commit");
+    if (r.rowCount === 1) {
+      await c.query(
+        "insert into revisoes (materia_id, autor_id, titulo, texto) values ($1,$2,$3,$4)",
+        [id, u.id, m.titulo, m.texto],
+      );
+      await definirTags(c, id, normalizarTags(String(f.get("tags") ?? "")));
+      gravou = true;
+    }
+    await c.query(gravou ? "commit" : "rollback");
   } catch (e) {
     await c.query("rollback");
     throw e;
   } finally {
     c.release();
   }
+  if (!gravou) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(CONFLITO)}`);
   await auditar(u.id, "editar", id);
   redirect(`/painel/materias/${id}?ok=salvo`);
 }
@@ -95,17 +112,17 @@ export async function mudarSituacao(id: string, para: Situacao) {
     fontes: m.fontes.length,
   });
   if (!r.ok) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(r.motivo)}`);
-  if (para === "publicada") {
-    await pool().query(
-      "update materias set situacao='publicada', aprovada_por=$2, publicada_em=now(), atualizada_em=now() where id=$1 and situacao='em_revisao'",
-      [id, u.id],
+  // Só muda se a situação ainda for a que foi conferida (evita corrida entre duas pessoas).
+  const r2 = para === "publicada"
+    ? await pool().query(
+      "update materias set situacao='publicada', aprovada_por=$2, publicada_em=now(), atualizada_em=now() where id=$1 and situacao='em_revisao' and situacao=$3::situacao_materia",
+      [id, u.id, m.situacao],
+    )
+    : await pool().query(
+      "update materias set situacao=$2::situacao_materia, destaque=false, aprovada_por=case when $2::text in ('rascunho','em_revisao') then null else aprovada_por end, publicada_em=case when $2::text in ('rascunho','em_revisao') then null else publicada_em end, atualizada_em=now() where id=$1 and situacao=$3::situacao_materia",
+      [id, para, m.situacao],
     );
-  } else {
-    await pool().query(
-      "update materias set situacao=$2::situacao_materia, destaque=false, aprovada_por=case when $2::text in ('rascunho','em_revisao') then null else aprovada_por end, publicada_em=case when $2::text in ('rascunho','em_revisao') then null else publicada_em end, atualizada_em=now() where id=$1",
-      [id, para],
-    );
-  }
+  if (r2.rowCount !== 1) redirect(`/painel/materias/${id}?erro=${encodeURIComponent(CONFLITO)}`);
   await auditar(u.id, `situacao:${para}`, id);
   redirect(`/painel/materias/${id}?ok=${para}`);
 }

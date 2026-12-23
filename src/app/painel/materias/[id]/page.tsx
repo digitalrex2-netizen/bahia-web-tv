@@ -44,8 +44,8 @@ export default async function Materia({
       <p><a href="/painel">← Painel</a></p>
       <h1>{m.titulo}</h1>
       <p>Situação: <strong>{rotulos[m.situacao]}</strong> · Autor: {m.autor_nome}</p>
-      {ok && <p role="status">Feito: {rotulos[ok as Situacao] ?? avisos[ok] ?? ok}.</p>}
-      {erro && <p role="alert">{erro}</p>}
+      {ok && (rotulos[ok as Situacao] ?? avisos[ok]) && <p role="status">Feito: {rotulos[ok as Situacao] ?? avisos[ok]}.</p>}
+      {erro && <p role="alert">{erro.slice(0, 300)}</p>}
       {edita.ok ? (
         <Formulario acao={salvarMateria.bind(null, id)} materia={m} tags={tags.map((t) => t.nome)} editorias={o.editorias} territorios={o.territorios} rotulo="Salvar alterações" />
       ) : (
