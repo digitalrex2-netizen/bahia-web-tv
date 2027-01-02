@@ -75,3 +75,16 @@ test("nome da vitrine: 2 a 60 letras, espaços arrumados", () => {
   assert.equal(validarNomeVitrine("x".repeat(61)).ok, false);
   assert.equal(validarNomeVitrine(null).ok, false);
 });
+
+import { validarLinkAnunciante } from "../src/lib/logo-regras.ts";
+
+test("link do anunciante: @perfil vira Instagram, site ganha https, perigosos barrados", () => {
+  assert.deepEqual(validarLinkAnunciante("@padaria.jacobina"), { ok: true, link: "https://www.instagram.com/padaria.jacobina" });
+  assert.deepEqual(validarLinkAnunciante("instagram.com/loja"), { ok: true, link: "https://instagram.com/loja" });
+  assert.deepEqual(validarLinkAnunciante("http://loja.com.br"), { ok: true, link: "https://loja.com.br/" });
+  assert.deepEqual(validarLinkAnunciante(""), { ok: true, link: null });
+  assert.equal(validarLinkAnunciante("javascript:alert(1)").ok, false);
+  assert.equal(validarLinkAnunciante("https://user:pw@x.com").ok, false);
+  assert.equal(validarLinkAnunciante("https://localhost").ok, false);
+  assert.equal(validarLinkAnunciante("https://x.com:8080").ok, false);
+});

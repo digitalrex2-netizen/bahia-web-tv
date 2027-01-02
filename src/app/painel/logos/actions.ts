@@ -5,7 +5,7 @@ import { pode } from "@/lib/papeis";
 import { pool } from "@/lib/db";
 import { randomUUID } from "node:crypto";
 import { del, put } from "@vercel/blob";
-import { QUADRADOS, urlLogoSegura, validarLogo, validarNomeVitrine } from "@/lib/logo-regras";
+import { QUADRADOS, urlLogoSegura, validarLinkAnunciante, validarLogo, validarNomeVitrine } from "@/lib/logo-regras";
 
 // Aprovar: a logo entra no próximo quadrado livre (1 a 8) da página oficial. O índice único impede dois no mesmo quadrado.
 export async function aprovarLogo(f: FormData) {
@@ -158,5 +158,17 @@ export async function voltarOriginal(f: FormData) {
   if (!r.rows[0]) return;
   await apagarImagem(r.rows[0].antiga);
   await registrar(u.id, "logo_original_restaurada", id);
+  revalidatePath("/painel/logos");
+}
+
+// Link do anunciante (site ou Instagram) que o quadrado abre no site oficial. Vazio tira o link.
+export async function salvarLinkLogo(f: FormData) {
+  const u = await exigirUsuario();
+  if (!pode(u.papel, "editar_de_outros")) return;
+  const id = String(f.get("id"));
+  const v = validarLinkAnunciante(f.get("link"));
+  if (!v.ok) return;
+  const r = await pool().query("update logos_empresas set link = $2 where id = $1 returning id", [id, v.link]);
+  if (r.rows[0]) await registrar(u.id, v.link ? "logo_link_salvo" : "logo_link_removido", id);
   revalidatePath("/painel/logos");
 }

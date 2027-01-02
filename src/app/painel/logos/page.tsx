@@ -3,7 +3,7 @@ import { exigirUsuario } from "@/lib/sessao";
 import { pode } from "@/lib/papeis";
 import { pool } from "@/lib/db";
 import { QUADRADOS } from "@/lib/logo-regras";
-import { aprovarLogo, apagarLogo, desfazerRecusa, recusarLogo, salvarNomeLogo, tirarLogo, voltarOriginal } from "./actions";
+import { aprovarLogo, apagarLogo, desfazerRecusa, recusarLogo, salvarLinkLogo, salvarNomeLogo, tirarLogo, voltarOriginal } from "./actions";
 import EditorLogo from "./editor";
 import TrocarArquivo from "./trocar";
 
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 type Logo = {
   id: string; empresa: string; whatsapp: string; url: string; criada_em: Date;
-  posicao: number | null; recusada_em: Date | null; url_original: string | null;
+  posicao: number | null; recusada_em: Date | null; url_original: string | null; link: string | null;
 };
 
 // Logos que empresas enviaram no cadastro de anunciante da página oficial.
@@ -20,7 +20,7 @@ export default async function Logos() {
   const u = await exigirUsuario();
   if (!pode(u.papel, "editar_de_outros")) redirect("/painel");
   const r = await pool().query<Logo>(
-    `select id, empresa, whatsapp, url, criada_em, posicao, recusada_em, url_original from logos_empresas
+    `select id, empresa, whatsapp, url, criada_em, posicao, recusada_em, url_original, link from logos_empresas
       order by posicao nulls last, (recusada_em is not null), criada_em desc limit 200`,
   );
   const ocupados = r.rows.filter((l) => l.posicao !== null).length;
@@ -53,6 +53,14 @@ export default async function Logos() {
                 <input name="empresa" defaultValue={l.empresa} minLength={2} maxLength={60} required style={{ width: "100%", boxSizing: "border-box" }} />
               </label>
               <button>Salvar nome</button>
+            </form>
+            <form action={salvarLinkLogo} style={bloco}>
+              <input type="hidden" name="id" value={l.id} />
+              <label style={{ fontSize: 12, width: "100%" }}>Site ou Instagram (o quadrado abre este link)
+                <input name="link" defaultValue={l.link ?? ""} maxLength={200} placeholder="https://… ou @perfil" style={{ width: "100%", boxSizing: "border-box" }} />
+              </label>
+              <button>Salvar link</button>
+              {l.link && <a href={l.link} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12 }}>Testar link</a>}
             </form>
             <div style={bloco}>
               {l.posicao ? (

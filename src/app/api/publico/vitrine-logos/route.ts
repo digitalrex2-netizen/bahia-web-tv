@@ -11,8 +11,8 @@ const CAB = {
 
 export async function GET() {
   try {
-    const r = await pool().query<{ posicao: number | null; empresa: string; url: string }>(
-      "select posicao, empresa, url from logos_empresas where posicao is not null order by posicao",
+    const r = await pool().query<{ posicao: number | null; empresa: string; url: string; link: string | null }>(
+      "select posicao, empresa, url, link from logos_empresas where posicao is not null order by posicao",
     );
     return Response.json({ logos: montarVitrine(r.rows) }, { headers: CAB });
   } catch {
