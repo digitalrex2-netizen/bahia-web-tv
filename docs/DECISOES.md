@@ -26,3 +26,9 @@ Formato: data · contexto · decisão · motivo.
 - Pedido do JP: cada logo recebida ocupa um quadrado, do primeiro ao oitavo.
 - Decisão: a logo só vai ao site oficial depois de aprovada no painel (regra do projeto: nada publicado sem aprovação humana; qualquer pessoa pode enviar imagem). Ao aprovar, entra no próximo quadrado livre; índice único impede dois no mesmo quadrado. "Tirar do quadrado" libera a vaga.
 - Lista pública em /api/publico/vitrine-logos (só posição, nome e imagem do Blob conferida por regra testada). A página oficial troca o ícone do quadrado pela logo.
+
+## 2027-01-02: Trocar e ajustar a arte das logos no painel
+- Pedido do JP: substituir ou manusear a arte antes de ir para o quadrado.
+- Cada logo tem "Substituir imagem" (arquivo, mesmas regras do envio) e um editor no navegador (zoom, posição, giro, fundo) com prévia no formato do quadrado (160 x 100), salvo como PNG.
+- A primeira troca guarda a imagem enviada pela empresa em url_original; "Voltar à imagem original" restaura. Versões intermediárias são apagadas do Blob.
+- O editor lê a imagem por /painel/logos/imagem/[id] (mesma origem, só equipe), para o canvas não ser bloqueado.

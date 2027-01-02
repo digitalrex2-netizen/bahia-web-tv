@@ -3,13 +3,15 @@ import { exigirUsuario } from "@/lib/sessao";
 import { pode } from "@/lib/papeis";
 import { pool } from "@/lib/db";
 import { QUADRADOS } from "@/lib/logo-regras";
-import { aprovarLogo, apagarLogo, desfazerRecusa, recusarLogo, salvarNomeLogo, tirarLogo } from "./actions";
+import { aprovarLogo, apagarLogo, desfazerRecusa, recusarLogo, salvarNomeLogo, tirarLogo, voltarOriginal } from "./actions";
+import EditorLogo from "./editor";
+import TrocarArquivo from "./trocar";
 
 export const dynamic = "force-dynamic";
 
 type Logo = {
   id: string; empresa: string; whatsapp: string; url: string; criada_em: Date;
-  posicao: number | null; recusada_em: Date | null;
+  posicao: number | null; recusada_em: Date | null; url_original: string | null;
 };
 
 // Logos que empresas enviaram no cadastro de anunciante da página oficial.
@@ -18,7 +20,7 @@ export default async function Logos() {
   const u = await exigirUsuario();
   if (!pode(u.papel, "editar_de_outros")) redirect("/painel");
   const r = await pool().query<Logo>(
-    `select id, empresa, whatsapp, url, criada_em, posicao, recusada_em from logos_empresas
+    `select id, empresa, whatsapp, url, criada_em, posicao, recusada_em, url_original from logos_empresas
       order by posicao nulls last, (recusada_em is not null), criada_em desc limit 200`,
   );
   const ocupados = r.rows.filter((l) => l.posicao !== null).length;
@@ -29,7 +31,7 @@ export default async function Logos() {
       <h1>Logos de empresas</h1>
       <p>
         Enviadas no cadastro de anunciante da página oficial. Ao aprovar, a logo entra no próximo quadrado livre do site
-        oficial. Quadrados ocupados: {ocupados} de {QUADRADOS}.
+        oficial. Se estiver no quadrado, a troca ou o ajuste da arte aparece no site em seguida. Quadrados ocupados: {ocupados} de {QUADRADOS}.
       </p>
       {cheio && <p><strong>Os {QUADRADOS} quadrados estão ocupados.</strong> Tire uma logo para liberar um quadrado.</p>}
       {r.rows.length === 0 && <p>Nenhuma logo ainda.</p>}
@@ -64,6 +66,17 @@ export default async function Logos() {
                 <form action={recusarLogo}><input type="hidden" name="id" value={l.id} /><button>Recusar</button></form>
               )}
             </div>
+            <details style={{ marginTop: 6 }}>
+              <summary>Trocar ou ajustar a arte</summary>
+              <TrocarArquivo id={l.id} />
+              <EditorLogo id={l.id} src={`/painel/logos/imagem/${l.id}?v=${encodeURIComponent(l.url.slice(-12))}`} />
+              {l.url_original && (
+                <form action={voltarOriginal} style={bloco}>
+                  <input type="hidden" name="id" value={l.id} />
+                  <button>Voltar à imagem original</button>
+                </form>
+              )}
+            </details>
             <form action={apagarLogo} style={bloco}>
               <input type="hidden" name="id" value={l.id} />
               <label style={{ fontSize: 12 }}><input type="checkbox" name="confirmo" value="sim" required /> Confirmo</label>
