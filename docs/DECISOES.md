@@ -21,3 +21,8 @@ Formato: data · contexto · decisão · motivo.
 - O cadastro central (oia-cadastros) só guarda texto; a logo vai para o Blob deste portal por `POST /api/publico/logo-empresa`.
 - Aceita só a origem bahiawebtv.com.br (e prévias do projeto "Em breve"), JPG/PNG/WebP conferidos pelos bytes (SVG recusado), até 2 MB, 3 por pessoa/hora e 40/hora no total (impressão HMAC, sem IP).
 - Registro em `logos_empresas` (migração 010); a redação vê em /painel/logos. Uso só depois de acertar a parceria.
+
+## 2027-01-02: Logos nos 8 quadrados da página oficial
+- Pedido do JP: cada logo recebida ocupa um quadrado, do primeiro ao oitavo.
+- Decisão: a logo só vai ao site oficial depois de aprovada no painel (regra do projeto: nada publicado sem aprovação humana; qualquer pessoa pode enviar imagem). Ao aprovar, entra no próximo quadrado livre; índice único impede dois no mesmo quadrado. "Tirar do quadrado" libera a vaga.
+- Lista pública em /api/publico/vitrine-logos (só posição, nome e imagem do Blob conferida por regra testada). A página oficial troca o ícone do quadrado pela logo.

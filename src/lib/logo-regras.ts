@@ -37,3 +37,28 @@ export function origemPermitida(origem: string | null): boolean {
   return origem === "https://bahiawebtv.com.br" || origem === "https://www.bahiawebtv.com.br" ||
     /^https:\/\/bahia-web-tv-embreve(-[a-z0-9]+)?-digitalrex2-9947\.vercel\.app$/.test(origem);
 }
+
+export const QUADRADOS = 8;
+
+// Primeiro quadrado livre (1 a 8), ou null se os 8 estão ocupados.
+export function proximoQuadrado(ocupados: number[]): number | null {
+  for (let p = 1; p <= QUADRADOS; p++) if (!ocupados.includes(p)) return p;
+  return null;
+}
+
+// Só endereços públicos do Vercel Blob vão para a página oficial.
+export function urlLogoSegura(url: string): boolean {
+  return /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/logos-empresas\/[A-Za-z0-9-]+\.(png|jpg|webp)$/.test(url);
+}
+
+export type ItemVitrine = { posicao: number; empresa: string; url: string };
+
+// Monta a lista pública: só posições válidas, sem repetição, só URLs seguras, em ordem.
+export function montarVitrine(linhas: { posicao: number | null; empresa: string; url: string }[]): ItemVitrine[] {
+  const vistos = new Set<number>();
+  return linhas
+    .filter((l): l is ItemVitrine => Number.isInteger(l.posicao) && l.posicao! >= 1 && l.posicao! <= QUADRADOS && urlLogoSegura(l.url))
+    .filter((l) => (vistos.has(l.posicao) ? false : (vistos.add(l.posicao), true)))
+    .sort((a, b) => a.posicao - b.posicao)
+    .map((l) => ({ posicao: l.posicao, empresa: l.empresa.slice(0, 60), url: l.url }));
+}

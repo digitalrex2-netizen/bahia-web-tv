@@ -36,3 +36,33 @@ test("só a página oficial e suas prévias podem enviar", () => {
   assert.equal(origemPermitida("https://teste.bahiawebtv.com.br"), false);
   assert.equal(origemPermitida(null), false);
 });
+
+import { proximoQuadrado, urlLogoSegura, montarVitrine } from "../src/lib/logo-regras.ts";
+
+test("próximo quadrado livre vai do 1 ao 8 e para quando enche", () => {
+  assert.equal(proximoQuadrado([]), 1);
+  assert.equal(proximoQuadrado([1, 2]), 3);
+  assert.equal(proximoQuadrado([1, 3]), 2);
+  assert.equal(proximoQuadrado([1, 2, 3, 4, 5, 6, 7, 8]), null);
+});
+
+test("só URLs públicas do Blob de logos vão para a vitrine", () => {
+  assert.ok(urlLogoSegura("https://9myspfoboupwin3d.public.blob.vercel-storage.com/logos-empresas/cf3befa9-9660-4f8d-87d5-32adc58b3f56.png"));
+  assert.ok(!urlLogoSegura("https://evil.com/logos-empresas/a.png"));
+  assert.ok(!urlLogoSegura("javascript:alert(1)"));
+  assert.ok(!urlLogoSegura("https://x.public.blob.vercel-storage.com/outra/a.png"));
+  assert.ok(!urlLogoSegura("https://x.public.blob.vercel-storage.com/logos-empresas/a.svg"));
+});
+
+test("vitrine fica em ordem, sem repetir quadrado e sem posições inválidas", () => {
+  const u = (n: string) => `https://a.public.blob.vercel-storage.com/logos-empresas/${n}.png`;
+  const v = montarVitrine([
+    { posicao: 3, empresa: "C", url: u("c") },
+    { posicao: 1, empresa: "A", url: u("a") },
+    { posicao: 1, empresa: "A2", url: u("a2") },
+    { posicao: 9, empresa: "X", url: u("x") },
+    { posicao: null, empresa: "N", url: u("n") },
+    { posicao: 2, empresa: "B", url: "https://evil.com/b.png" },
+  ]);
+  assert.deepEqual(v.map((i) => i.posicao), [1, 3]);
+});
