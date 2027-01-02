@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 const CAB = {
   "Access-Control-Allow-Origin": "*",
-  "Cache-Control": "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+  "Cache-Control": "public, max-age=0, s-maxage=20, stale-while-revalidate=20",
 };
 
 export async function GET() {
