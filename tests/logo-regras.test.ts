@@ -66,3 +66,12 @@ test("vitrine fica em ordem, sem repetir quadrado e sem posições inválidas", 
   ]);
   assert.deepEqual(v.map((i) => i.posicao), [1, 3]);
 });
+
+import { validarNomeVitrine } from "../src/lib/logo-regras.ts";
+
+test("nome da vitrine: 2 a 60 letras, espaços arrumados", () => {
+  assert.deepEqual(validarNomeVitrine("  Padaria   Pão  Quente "), { ok: true, nome: "Padaria Pão Quente" });
+  assert.equal(validarNomeVitrine("A").ok, false);
+  assert.equal(validarNomeVitrine("x".repeat(61)).ok, false);
+  assert.equal(validarNomeVitrine(null).ok, false);
+});

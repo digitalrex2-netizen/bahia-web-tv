@@ -62,3 +62,10 @@ export function montarVitrine(linhas: { posicao: number | null; empresa: string;
     .sort((a, b) => a.posicao - b.posicao)
     .map((l) => ({ posicao: l.posicao, empresa: l.empresa.slice(0, 60), url: l.url }));
 }
+
+// Nome que aparece embaixo da logo no site oficial (editável no painel).
+export function validarNomeVitrine(v: unknown): { ok: true; nome: string } | { ok: false; motivo: string } {
+  const n = String(v ?? "").trim().replace(/\s+/g, " ");
+  if (n.length < 2 || n.length > 60) return { ok: false, motivo: "O nome precisa ter de 2 a 60 letras." };
+  return { ok: true, nome: n };
+}
